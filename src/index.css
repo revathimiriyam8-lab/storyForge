@@ -106,3 +106,56 @@
   border-radius: 8px;
   font-style: italic;
 }
+
+.story-prose h2,
+.story-prose h3 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  margin-top: 1.25rem;
+  margin-bottom: 0.6rem;
+}
+
+.story-prose hr {
+  border: none;
+  border-top: 1px solid rgba(184, 174, 191, 0.22);
+  margin: 1.5rem auto;
+  width: 45%;
+}
+
+.story-prose .character-mention {
+  color: #E88A9E;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(214, 90, 118, 0.45);
+  text-underline-offset: 3px;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print stylesheet for printable story documents */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-document {
+    display: block !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
