@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@layer base {
+  :root {
+    --sf-midnight: #0E0B14;
+    --sf-surface: #161120;
+    --sf-surface-elevated: #1E172C;
+    --sf-plum: #3B204A;
+    --sf-plum-soft: #5A326E;
+    --sf-rose: #D65A76;
+    --sf-rose-hover: #E16F89;
+    --sf-rose-muted: #9E3D56;
+    --sf-cream: #F3ECE1;
+    --sf-cream-muted: #B8AEBF;
+    --sf-border: #2C233E;
+    --sf-paper: #F5EFE6;
+    --sf-paper-ink: #1B1424;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+    background-color: var(--sf-midnight);
+    color: var(--sf-cream);
+  }
+
+  .font-display {
+    font-family: 'Fraunces', Georgia, serif;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #120E1A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2E2442;
+  border-radius: 4px;
