@@ -114,3 +114,118 @@ export function createSeedWorlds(ownerId: string): WorldProject[] {
     factions: [
       {
         id: 'fac_1',
+        name: 'Order of the Rose Lens',
+        ideology: 'Unrestricted empirical observation of the heavens regardless of political fallout.',
+        leadership: 'Guided by a rotating trio of senior astronomers.',
+        territory: 'Upper Spire Dome & Signal Towers',
+        alliesAndRivals: 'Allied with Maritime Guilds; frequently clashes with the Chancellery.',
+      },
+      {
+        id: 'fac_2',
+        name: 'The Bell Chancellery',
+        ideology: 'Order through curated public knowledge and strict curfew decrees.',
+        leadership: 'Magistrate Corin',
+        territory: 'Lower Citadel & Harbor Customs',
+        alliesAndRivals: 'Backed by merchant insurers; suspicious of independent archivists.',
+      },
+    ],
+    artifacts: [
+      {
+        id: 'art_1',
+        name: 'Notched Brass Cipher Key',
+        origin: 'Forged during the founding of the Concordat in Year 412.',
+        properties: 'Unlocks the counterweighted star-vault and aligns the copper meridian plates.',
+        currentHolder: 'Seraphina Mire',
+        lore: 'Said to be cast from the melted bell of the first sunken lighthouse.',
+      },
+    ],
+    glossary: [
+      {
+        id: 'gl_1',
+        term: 'Eclipse Tide',
+        category: 'Astronomy',
+        definition: 'A rare bi-century surge caused by lunar perigee aligning with volcanic thermal vents.',
+      },
+      {
+        id: 'gl_2',
+        term: 'Velvet Ash',
+        category: 'Geology',
+        definition: 'Fine dark-plum pumice dust that settles over the northern ridges after winter tremors.',
+      },
+    ],
+  };
+
+  const world2: WorldProject = {
+    id: `world_harbor_${ownerId}`,
+    ownerId,
+    name: 'Glass Harbor District',
+    genre: 'Literary Noir',
+    era: '1934 Coastal Fog',
+    summary:
+      'A rain-slicked port city of iron drawbridges, lantern-lit piers, and shipping syndicates hiding wartime cargo logs.',
+    createdAt: now,
+    updatedAt: now,
+    characters: [
+      {
+        id: 'char_elena',
+        name: 'Detective Elena Marlow',
+        role: 'Harbor Investigator',
+        archetype: 'Dogged Realist',
+        appearance: 'Charcoal trench coat, pocket notebook damp from sea spray.',
+        motivation: 'Locate the missing lighthouse keeper before the morning freighter departs.',
+        developmentNotes: 'Notices micro-details in speech; keeps emotional distance.',
+        relationships: [],
+      },
+    ],
+    locations: [
+      {
+        id: 'loc_pier9',
+        name: 'Pier Nine & Lantern Walk',
+        region: 'East Breakwater',
+        atmosphere: 'Salt mist, groaning timber pilings, amber oil lanterns swinging in the swell.',
+        description: 'A mile-long wooden jetty connecting customs warehouses to the outer beacon.',
+        notableFeatures: 'Harbormaster shed and sunken mooring bell.',
+      },
+    ],
+    timeline: [
+      {
+        id: 'tl_harbor_1',
+        dateLabel: 'November 14, 1934',
+        title: 'The Blackout at Beacon Point',
+        description: 'The harbor beacon went dark for nineteen minutes during an incoming fog bank.',
+        significance: 'Inciting incident of the Glass Harbor inquiry.',
+      },
+    ],
+    factions: [
+      {
+        id: 'fac_harbor_1',
+        name: 'Breakwater Stevedores Union',
+        ideology: 'Protect dockworker safety against night-shift smuggling.',
+        leadership: 'Steward Tomas',
+        territory: 'Piers Four through Eleven',
+        alliesAndRivals: 'Distrusts Customs Office.',
+      },
+    ],
+    artifacts: [
+      {
+        id: 'art_harbor_1',
+        name: 'Waterproof Manifest Ledger',
+        origin: 'Customs Office Vault',
+        properties: 'Contains coded tonnage figures for ships that never docked officially.',
+        currentHolder: 'Missing',
+        lore: 'Bound in oiled plum canvas.',
+      },
+    ],
+    glossary: [
+      {
+        id: 'gl_harbor_1',
+        term: 'Lantern Signal',
+        category: 'Maritime Code',
+        definition: 'Three low swings with a red-tinted lens indicating an unscheduled midnight drop.',
+      },
+    ],
+  };
+
+  return [world1, world2];
+}
+
