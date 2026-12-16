@@ -186,3 +186,97 @@ export function validateStoryGraph(story: Story): GraphValidationResult {
 
     const outgoing = getOutgoingTargetIds(node);
     for (const out of outgoing) {
+      if (!nodeMap.has(out.targetId)) {
+        brokenConnections.push({ sourceId: node.id, targetId: out.targetId, label: out.label });
+        issues.push({
+          id: `broken-${node.id}-${out.targetId}`,
+          severity: 'error',
+          message: `Node "${node.title}" points to a missing target node.`,
+          nodeId: node.id,
+        });
+      }
+    }
+  }
+
+  // BFS reachability from primary start node
+  const visited = new Set<string>();
+  const primaryStart = startNodes[0];
+  if (primaryStart) {
+    const queue: string[] = [primaryStart.id];
+    visited.add(primaryStart.id);
+    while (queue.length > 0) {
+      const currentId = queue.shift()!;
+      const currentNode = nodeMap.get(currentId);
+      if (!currentNode) continue;
+      for (const out of getOutgoingTargetIds(currentNode)) {
+        if (nodeMap.has(out.targetId) && !visited.has(out.targetId)) {
+          visited.add(out.targetId);
+          queue.push(out.targetId);
+        }
+      }
+    }
+  }
+
+  const unreachableNodeIds = story.nodes
+    .filter((n) => !visited.has(n.id))
+    .map((n) => n.id);
+
+  for (const nodeId of unreachableNodeIds) {
+    const node = nodeMap.get(nodeId);
+    if (node) {
+      issues.push({
+        id: `unreachable-${node.id}`,
+        severity: 'warning',
+        message: `Node "${node.title}" is unreachable from the Start node.`,
+        nodeId: node.id,
+      });
+    }
+  }
+
+  const reachableEndingIds = endingNodes.filter((n) => visited.has(n.id)).map((n) => n.id);
+  const unreachableEndingIds = endingNodes.filter((n) => !visited.has(n.id)).map((n) => n.id);
+
+  // Cycle detection & path estimate via bounded DFS
+  let hasCycle = false;
+  let totalPathsEstimate = 0;
+  if (primaryStart) {
+    const onStack = new Set<string>();
+    const dfs = (nodeId: string, depth: number) => {
+      if (depth > 40) return;
+      const node = nodeMap.get(nodeId);
+      if (!node) return;
+      if (node.type === 'ending') {
+        totalPathsEstimate += 1;
+        return;
+      }
+      onStack.add(nodeId);
+      for (const out of getOutgoingTargetIds(node)) {
+        if (!nodeMap.has(out.targetId)) continue;
+        if (onStack.has(out.targetId)) {
+          hasCycle = true;
+        } else {
+          dfs(out.targetId, depth + 1);
+        }
+      }
+      onStack.delete(nodeId);
+    };
+    dfs(primaryStart.id, 0);
+  }
+
+  const hasErrors = issues.some((i) => i.severity === 'error');
+
+  return {
+    isValid: !hasErrors && unreachableNodeIds.length === 0,
+    issues,
+    startNodeIds: startNodes.map((n) => n.id),
+    endingNodeIds: endingNodes.map((n) => n.id),
+    unreachableNodeIds,
+    deadEndNodeIds,
+    reachableEndingIds,
+    unreachableEndingIds,
+    brokenConnections,
+    hasCycle,
+    totalPathsEstimate,
+  };
+}
+
