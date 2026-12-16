@@ -264,3 +264,91 @@ export function updateUserProfile(updated: UserProfile): void {
   if (idx >= 0) {
     users[idx] = updated;
     saveRegisteredUsers(users);
+  }
+}
+
+export async function seedUserWorkspaceIfEmpty(ownerId: string): Promise<void> {
+  const existingStories = await getStoriesForUser(ownerId);
+  const existingWorlds = await getWorldsForUser(ownerId);
+  if (existingStories.length === 0 && existingWorlds.length === 0) {
+    const seed = createSeedDataForUser(ownerId);
+    for (const w of seed.worlds) {
+      await saveWorld(w);
+    }
+    for (const s of seed.stories) {
+      await saveStory(s);
+    }
+    saveFoldersForUser(ownerId, seed.folders);
+  }
+}
+
+export function getFoldersForUser(ownerId: string): StoryFolder[] {
+  try {
+    const raw = localStorage.getItem(`${LS_FOLDERS}_${ownerId}`);
+    if (raw) return JSON.parse(raw) as StoryFolder[];
+  } catch {
+    // fallback
+  }
+  return [];
+}
+
+export function saveFoldersForUser(ownerId: string, folders: StoryFolder[]): void {
+  localStorage.setItem(`${LS_FOLDERS}_${ownerId}`, JSON.stringify(folders));
+}
+
+export async function getStoriesForUser(ownerId: string): Promise<Story[]> {
+  const list = await idbGetAllByOwner<Story>(STORE_STORIES, ownerId);
+  return list.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+}
+
+export async function saveStory(story: Story): Promise<void> {
+  await idbPut(STORE_STORIES, story);
+}
+
+export async function deleteStory(storyId: string): Promise<void> {
+  await idbDelete(STORE_STORIES, storyId);
+}
+
+export async function getWorldsForUser(ownerId: string): Promise<WorldProject[]> {
+  const list = await idbGetAllByOwner<WorldProject>(STORE_WORLDS, ownerId);
+  return list.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+}
+
+export async function saveWorld(world: WorldProject): Promise<void> {
+  await idbPut(STORE_WORLDS, world);
+}
+
+export async function deleteWorld(worldId: string): Promise<void> {
+  await idbDelete(STORE_WORLDS, worldId);
+}
+
+export async function getBackupsForUser(ownerId: string): Promise<StudioBackup[]> {
+  const list = await idbGetAllByOwner<StudioBackup>(STORE_BACKUPS, ownerId);
+  return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
+
+export async function saveBackup(backup: StudioBackup): Promise<void> {
+  await idbPut(STORE_BACKUPS, backup);
+}
+
+export async function deleteBackup(backupId: string): Promise<void> {
+  await idbDelete(STORE_BACKUPS, backupId);
+}
+
+export async function restoreFromBackup(ownerId: string, backup: StudioBackup): Promise<void> {
+  const currentStories = await getStoriesForUser(ownerId);
+  const currentWorlds = await getWorldsForUser(ownerId);
+  for (const s of currentStories) {
+    await deleteStory(s.id);
+  }
+  for (const w of currentWorlds) {
+    await deleteWorld(w.id);
+  }
+  for (const w of backup.worlds) {
+    await saveWorld({ ...w, ownerId });
+  }
+  for (const s of backup.stories) {
+    await saveStory({ ...s, ownerId });
+  }
+  saveFoldersForUser(ownerId, backup.folders || []);
+}
