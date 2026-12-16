@@ -203,3 +203,105 @@ export const StudioShell: React.FC<StudioShellProps> = ({
           <span>Sign Out</span>
         </button>
       </div>
+    </div>
+  );
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-[#0E0B14] text-[#F3ECE1]">
+      <aside className="hidden lg:block w-[248px] shrink-0 no-print">
+        {sidebarContent}
+      </aside>
+
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden no-print">
+          <div className="w-[260px] h-full">{sidebarContent}</div>
+          <div
+            className="flex-1 bg-black/60"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+        </div>
+      )}
+
+      <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
+        <header className="flex items-center justify-between gap-6 border-b border-[#2C233E] bg-[#120E1A] px-5 py-3 shrink-0 no-print">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden rounded-lg p-1.5 text-[#B8AEBF] hover:bg-[#1E172C] hover:text-[#F3ECE1]"
+              aria-label="Open studio navigation"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-2 text-xs text-[#9E92A8] truncate">
+              <span className="text-[#F3ECE1] font-medium whitespace-nowrap">StoryForge</span>
+              <span aria-hidden="true">/</span>
+              {activeStory && (
+                <>
+                  <span className="truncate max-w-[200px] text-[#C4BACD]">{activeStory.title}</span>
+                  <span aria-hidden="true">/</span>
+                </>
+              )}
+              <span className="text-[#E07A91] font-medium whitespace-nowrap">{activeNavLabel}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 shrink-0">
+            {lastSavedAt && (
+              <span className="hidden sm:inline text-xs text-[#9E92A8] font-mono-tabular whitespace-nowrap">
+                Saved {lastSavedAt}
+              </span>
+            )}
+            {activeStory && activeModule !== 'player' && (
+              <button
+                type="button"
+                onClick={() => onSelectModule('player')}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#C94A67] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#D65A76] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5" />
+                Play Story
+              </button>
+            )}
+          </div>
+        </header>
+
+        <main className="flex-1 overflow-y-auto min-h-0">
+          {storageError && (
+            <div className="mx-6 mt-4 rounded-lg border border-[#9E3D56] bg-[#301622] px-4 py-2.5 text-xs text-[#F5C2CE] no-print">
+              {storageError}
+            </div>
+          )}
+          {children}
+        </main>
+      </div>
+
+      {profileOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 no-print"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Author Profile Settings"
+        >
+          <div className="w-full max-w-md rounded-xl border border-[#3B2E52] bg-[#161120] p-6">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="font-display text-xl font-semibold text-[#F3ECE1]">
+                Author Profile Settings
+              </h2>
+              <button
+                type="button"
+                onClick={() => setProfileOpen(false)}
+                className="rounded-lg p-1 text-[#B8AEBF] hover:bg-[#241C34] hover:text-[#F3ECE1] cursor-pointer"
+                aria-label="Close profile settings"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveProfile} noValidate className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-[#D6C9DF] mb-1">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editName}
