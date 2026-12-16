@@ -280,3 +280,96 @@ export function validateStoryGraph(story: Story): GraphValidationResult {
   };
 }
 
+export function createInitialRuntimeState(story: Story): RuntimeState {
+  const state: RuntimeState = {};
+  for (const v of story.variables) {
+    state[v.name] = v.initialValue;
+  }
+  return state;
+}
+
+function coerceCompare(a: string | number | boolean | undefined, b: string | number | boolean): [string | number | boolean, string | number | boolean] {
+  if (typeof a === 'boolean' || typeof b === 'boolean') {
+    const boolA = a === true || a === 'true';
+    const boolB = b === true || b === 'true';
+    return [boolA, boolB];
+  }
+  if (typeof a === 'number' || (!isNaN(Number(a)) && !isNaN(Number(b)) && a !== '' && b !== '')) {
+    return [Number(a ?? 0), Number(b)];
+  }
+  return [String(a ?? ''), String(b)];
+}
+
+export function evaluateCondition(
+  condition: BranchCondition | { variable: string; operator: ConditionOperator; value: string | number | boolean },
+  state: RuntimeState
+): boolean {
+  const rawLeft = state[condition.variable];
+  const [left, right] = coerceCompare(rawLeft, condition.value);
+
+  switch (condition.operator) {
+    case 'eq':
+      return left === right;
+    case 'neq':
+      return left !== right;
+    case 'gt':
+      return Number(left) > Number(right);
+    case 'lt':
+      return Number(left) < Number(right);
+    case 'gte':
+      return Number(left) >= Number(right);
+    case 'lte':
+      return Number(left) <= Number(right);
+    default:
+      return false;
+  }
+}
+
+export function applyEffects(effects: StateEffect[] | undefined, state: RuntimeState): RuntimeState {
+  if (!effects || effects.length === 0) return state;
+  const next: RuntimeState = { ...state };
+  for (const eff of effects) {
+    if (!eff.variable) continue;
+    const current = next[eff.variable];
+    if (eff.operation === 'set') {
+      next[eff.variable] = eff.value ?? '';
+    } else if (eff.operation === 'increment') {
+      const amount = Number(eff.value ?? 1);
+      next[eff.variable] = Number(current ?? 0) + amount;
+    } else if (eff.operation === 'decrement') {
+      const amount = Number(eff.value ?? 1);
+      next[eff.variable] = Number(current ?? 0) - amount;
+    } else if (eff.operation === 'toggle') {
+      next[eff.variable] = !(current === true || current === 'true');
+    }
+  }
+  return next;
+}
+
+export function resolveConditionChain(
+  story: Story,
+  startTargetId: string,
+  state: RuntimeState
+): { resolvedNode: StoryNode | null; traversedConditions: { nodeTitle: string; outcome: boolean }[] } {
+  const nodeMap = new Map(story.nodes.map((n) => [n.id, n]));
+  let currentId = startTargetId;
+  const traversedConditions: { nodeTitle: string; outcome: boolean }[] = [];
+  const guard = new Set<string>();
+
+  while (currentId && !guard.has(currentId)) {
+    guard.add(currentId);
+    const node = nodeMap.get(currentId);
+    if (!node) return { resolvedNode: null, traversedConditions };
+    if (node.type !== 'condition') {
+      return { resolvedNode: node, traversedConditions };
+    }
+    if (!node.conditionRule) {
+      return { resolvedNode: node, traversedConditions };
+    }
+    const outcome = evaluateCondition(node.conditionRule, state);
+    traversedConditions.push({ nodeTitle: node.title, outcome });
+    currentId = outcome ? node.conditionRule.trueTargetId : node.conditionRule.falseTargetId;
+  }
+
+  return { resolvedNode: null, traversedConditions };
+}
