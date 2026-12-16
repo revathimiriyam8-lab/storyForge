@@ -52,3 +52,57 @@
 ::-webkit-scrollbar-thumb {
   background: #2E2442;
   border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #473665;
+}
+
+/* React Flow overrides for Plum / Midnight / Rose theme */
+.react-flow__controls {
+  background: #161120 !important;
+  border: 1px solid #2C233E !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+.react-flow__controls-button {
+  background: #161120 !important;
+  border-bottom: 1px solid #2C233E !important;
+  color: #F3ECE1 !important;
+  fill: #F3ECE1 !important;
+}
+
+.react-flow__controls-button:hover {
+  background: #251C36 !important;
+}
+
+.react-flow__minimap {
+  background: #140F1D !important;
+  border: 1px solid #2C233E !important;
+  border-radius: 8px !important;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}
+
+.react-flow__edge-path {
+  stroke-width: 2;
+}
+
+/* Rich text editor prose styles */
+.story-prose p {
+  margin-bottom: 0.9rem;
+  line-height: 1.75;
+}
+
+.story-prose blockquote {
+  margin: 1.1rem 0;
+  padding: 0.75rem 1.1rem;
+  background: rgba(90, 50, 110, 0.16);
+  border: 1px solid rgba(214, 90, 118, 0.28);
+  border-radius: 8px;
+  font-style: italic;
+}
