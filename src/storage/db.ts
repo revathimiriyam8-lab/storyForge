@@ -175,3 +175,92 @@ export function extendActiveSession(ttlMs: number = DEFAULT_SESSION_TTL_MS): Ses
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function registerDemoUser(params: {
+  name: string;
+  email: string;
+  password: string;
+  penName?: string;
+}): Promise<{ user?: UserProfile; error?: string }> {
+  const cleanName = params.name.trim();
+  if (cleanName.length < 2) {
+    return { error: 'Enter your full name (at least 2 characters).' };
+  }
+  const email = params.email.trim().toLowerCase();
+  if (!EMAIL_REGEX.test(email)) {
+    return { error: 'Enter a valid email address.' };
+  }
+  if (params.password.length < 4) {
+    return { error: 'Demo passphrase must be at least 4 characters.' };
+  }
+  const users = getRegisteredUsers();
+  if (users.some((u) => u.email === email)) {
+    return { error: 'An account with this email already exists.' };
+  }
+
+  const newUser: UserProfile = {
+    id: `user_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    name: cleanName,
+    penName: params.penName?.trim() || cleanName,
+    email,
+    passwordHash: hashDemoPassword(params.password),
+    bio: 'Interactive fiction author and worldbuilder.',
+    preferredReaderTheme: 'midnight',
+    createdAt: new Date().toISOString(),
+  };
+
+  users.push(newUser);
+  saveRegisteredUsers(users);
+  setActiveSessionUserId(newUser.id);
+  await seedUserWorkspaceIfEmpty(newUser.id);
+  return { user: newUser };
+}
+
+export async function loginDemoUser(email: string, password: string): Promise<{ user?: UserProfile; error?: string }> {
+  const normalized = email.trim().toLowerCase();
+  if (!EMAIL_REGEX.test(normalized)) {
+    return { error: 'Enter a valid email address.' };
+  }
+  if (!password) {
+    return { error: 'Enter your demo passphrase.' };
+  }
+  const users = getRegisteredUsers();
+  const found = users.find((u) => u.email === normalized);
+  if (!found) {
+    return { error: 'No local account found for that email.' };
+  }
+  if (found.passwordHash !== hashDemoPassword(password)) {
+    return { error: 'Incorrect passphrase for this local account.' };
+  }
+  setActiveSessionUserId(found.id);
+  await seedUserWorkspaceIfEmpty(found.id);
+  return { user: found };
+}
+
+export async function enterInstantDemoAccount(): Promise<UserProfile> {
+  const demoEmail = 'clara.vance@storyforge.demo';
+  const users = getRegisteredUsers();
+  let demoUser = users.find((u) => u.email === demoEmail);
+  if (!demoUser) {
+    demoUser = {
+      id: 'user_demo_clara',
+      name: 'Clara Vance',
+      penName: 'C. E. Vance',
+      email: demoEmail,
+      passwordHash: hashDemoPassword('storyforge'),
+      bio: 'Speculative & gothic interactive fiction writer crafting multi-ending chronicles.',
+      preferredReaderTheme: 'midnight',
+      createdAt: new Date().toISOString(),
+    };
+    users.push(demoUser);
+    saveRegisteredUsers(users);
+  }
+  setActiveSessionUserId(demoUser.id);
+  await seedUserWorkspaceIfEmpty(demoUser.id);
+  return demoUser;
+}
+
+export function updateUserProfile(updated: UserProfile): void {
+  const users = getRegisteredUsers();
+  const idx = users.findIndex((u) => u.id === updated.id);
+  if (idx >= 0) {
+    users[idx] = updated;
+    saveRegisteredUsers(users);
