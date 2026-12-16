@@ -138,3 +138,73 @@ export interface TimelineEvent {
 
 export interface Faction {
   id: string;
+  name: string;
+  ideology: string;
+  leadership: string;
+  territory: string;
+  alliesAndRivals: string;
+}
+
+export interface Artifact {
+  id: string;
+  name: string;
+  origin: string;
+  properties: string;
+  currentHolder: string;
+  lore: string;
+}
+
+export interface GlossaryTerm {
+  id: string;
+  term: string;
+  category: string;
+  definition: string;
+}
+
+export interface WorldProject {
+  id: string;
+  ownerId: string;
+  name: string;
+  genre: string;
+  era: string;
+  summary: string;
+  characters: CharacterProfile[];
+  locations: WorldLocation[];
+  timeline: TimelineEvent[];
+  factions: Faction[];
+  artifacts: Artifact[];
+  glossary: GlossaryTerm[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  penName: string;
+  email: string;
+  passwordHash: string;
+  bio: string;
+  preferredReaderTheme: 'midnight' | 'cream';
+  createdAt: string;
+}
+
+export interface StudioBackup {
+  id: string;
+  ownerId: string;
+  label: string;
+  createdAt: string;
+  storyCount: number;
+  worldCount: number;
+  stories: Story[];
+  worlds: WorldProject[];
+  folders: StoryFolder[];
+}
+
+export type StudioModule =
+  | 'dashboard'
+  | 'editor'
+  | 'canvas'
+  | 'world'
+  | 'player'
+  | 'export';
