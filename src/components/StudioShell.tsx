@@ -305,3 +305,105 @@ export const StudioShell: React.FC<StudioShellProps> = ({
                   type="text"
                   required
                   value={editName}
+                  onChange={(e) => {
+                    setEditName(e.target.value);
+                    setProfileError('');
+                  }}
+                  className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-sm text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#D6C9DF] mb-1">Pen Name</label>
+                <input
+                  type="text"
+                  value={editPenName}
+                  onChange={(e) => setEditPenName(e.target.value)}
+                  className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-sm text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#D6C9DF] mb-1">Author Bio</label>
+                <textarea
+                  rows={3}
+                  value={editBio}
+                  onChange={(e) => setEditBio(e.target.value)}
+                  className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-sm text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#D6C9DF] mb-1.5">
+                  Default Reader Mode Theme
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditTheme('midnight')}
+                    className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer ${
+                      editTheme === 'midnight'
+                        ? 'border-[#D65A76] bg-[#2D1D3B] text-[#F3ECE1]'
+                        : 'border-[#352A4B] bg-[#0E0B14] text-[#B8AEBF]'
+                    }`}
+                  >
+                    Midnight Plum
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditTheme('cream')}
+                    className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer ${
+                      editTheme === 'cream'
+                        ? 'border-[#D65A76] bg-[#F5EFE6] text-[#1B1424]'
+                        : 'border-[#352A4B] bg-[#0E0B14] text-[#B8AEBF]'
+                    }`}
+                  >
+                    Muted Cream Paper
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-[#352A4B] bg-[#110D19] p-3 text-xs text-[#9E92A8] space-y-2">
+                <div>
+                  Signed in locally as <span className="text-[#F3ECE1]">{user.email}</span>.
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#241C34]">
+                  <span>Session expires: {sessionExpiresLabel}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      extendActiveSession();
+                      refreshSessionLabel();
+                    }}
+                    className="text-[#E07A91] hover:underline font-medium whitespace-nowrap cursor-pointer"
+                  >
+                    Extend +2h
+                  </button>
+                </div>
+              </div>
+
+              {profileError && (
+                <div className="rounded-lg border border-[#9E3D56] bg-[#301622] px-3 py-2 text-xs text-[#F5C2CE]">
+                  {profileError}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen(false)}
+                  className="rounded-lg border border-[#3B2E52] px-4 py-2 text-xs font-medium text-[#F3ECE1] hover:bg-[#241C34] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white hover:bg-[#D65A76] cursor-pointer"
+                >
+                  Save Profile
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
