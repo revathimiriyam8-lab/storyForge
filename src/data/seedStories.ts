@@ -459,3 +459,118 @@ export const STORY_TEMPLATES: StoryTemplateSpec[] = [
         ],
         revisions: [],
       };
+    },
+  },
+  {
+    id: 'tpl_harbor',
+    title: 'Lanterns of Glass Harbor',
+    subtitle: 'A Noir Pier Investigation',
+    genre: 'Literary Noir',
+    logline:
+      'Nineteen minutes of blackout at Beacon Point leave a freighter vanished and a ledger waiting at the end of Pier Nine.',
+    coverImage: COVER_IMAGES.glassHarbor,
+    buildStory: (ownerId, worldId) => {
+      const now = new Date().toISOString();
+      return {
+        id: `story_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        ownerId,
+        title: 'Lanterns of Glass Harbor',
+        subtitle: 'A Noir Pier Investigation',
+        genre: 'Literary Noir',
+        logline:
+          'Nineteen minutes of blackout at Beacon Point leave a freighter vanished and a ledger waiting at the end of Pier Nine.',
+        coverImage: COVER_IMAGES.glassHarbor,
+        folderId: 'folder_drafts',
+        isFavorite: false,
+        status: 'draft',
+        worldId,
+        completedEndingIds: [],
+        createdAt: now,
+        updatedAt: now,
+        variables: [
+          {
+            id: 'var_ledger',
+            name: 'foundLedger',
+            type: 'boolean',
+            initialValue: false,
+            description: 'Whether Elena recovered the waterproof manifest ledger.',
+          },
+        ],
+        chapters: [
+          {
+            id: 'ch_h1',
+            title: 'Part I: Low Tide on Pier Nine',
+            order: 1,
+            summary: 'Walking the lantern-lit boardwalk in freezing fog.',
+          },
+        ],
+        nodes: [
+          {
+            id: 'hn_start',
+            type: 'start',
+            title: 'The Wet Planks of Pier Nine',
+            chapterId: 'ch_h1',
+            sceneDescription: 'Opening walk down the oil-lantern pier.',
+            notes: 'Keep prose crisp and atmospheric.',
+            characterIds: ['char_elena'],
+            locationId: 'loc_pier9',
+            position: { x: 80, y: 180 },
+            content:
+              '<p>Oil lanterns bleed warm rose-amber streaks across the rain-slick timber of Pier Nine. Out in the channel, the foghorn bellows every forty seconds like a wounded beast.</p><p>You adjust your collar and eye the harbormaster’s shed ahead—its padlock hangs open, swinging gently in the swell.</p>',
+            choices: [
+              {
+                id: 'hc_1',
+                label: 'Inspect the unlocked harbormaster shed first',
+                targetNodeId: 'hn_shed',
+              },
+              {
+                id: 'hc_2',
+                label: 'Walk straight to the lighthouse catwalk',
+                targetNodeId: 'hn_lighthouse',
+              },
+            ],
+          },
+          {
+            id: 'hn_shed',
+            type: 'scene',
+            title: 'Inside the Harbormaster Shed',
+            chapterId: 'ch_h1',
+            sceneDescription: 'Searching the customs desk by pocket flashlight.',
+            notes: 'Grants the manifest ledger clue.',
+            characterIds: ['char_elena'],
+            locationId: 'loc_pier9',
+            position: { x: 410, y: 70 },
+            content:
+              '<p>Beneath a overturned coffee tin, your fingers brush oiled plum canvas—the missing waterproof manifest ledger. Three midnight entries are circled in red grease pencil.</p>',
+            choices: [
+              {
+                id: 'hc_shed_next',
+                label: 'Pocket the ledger and head up to the lighthouse',
+                targetNodeId: 'hn_lighthouse',
+                effects: [{ id: 'he_1', variable: 'foundLedger', operation: 'set', value: true }],
+              },
+            ],
+          },
+          {
+            id: 'hn_lighthouse',
+            type: 'choice',
+            title: 'The Beacon Door',
+            chapterId: 'ch_h1',
+            sceneDescription: 'Confronting the shadow at the lighthouse threshold.',
+            notes: 'Branch into conditional evidence check or quiet retreat.',
+            characterIds: ['char_elena'],
+            locationId: 'loc_pier9',
+            position: { x: 720, y: 180 },
+            content:
+              '<p>At the base of the lighthouse, a lone figure in a soaked pea coat rests a brass lantern beside the iron door. Smoke curls from a fresh match.</p><blockquote>"You’re off your beat, Detective," a gravelly voice calls over the surf. "Nothing docked here tonight."</blockquote>',
+            choices: [
+              {
+                id: 'hc_lh_1',
+                label: 'Confront him with what you know about the manifest',
+                targetNodeId: 'hn_cond_ledger',
+              },
+              {
+                id: 'hc_lh_2',
+                label: 'Record his boat registration quietly and fall back',
+                targetNodeId: 'hn_end_surveillance',
+              },
