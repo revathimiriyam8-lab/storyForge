@@ -87,3 +87,91 @@ export function getRegisteredUsers(): UserProfile[] {
 function saveRegisteredUsers(users: UserProfile[]): void {
   localStorage.setItem(LS_USERS, JSON.stringify(users));
 }
+
+export interface SessionRecord {
+  userId: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export const DEFAULT_SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
+
+export function getActiveSessionRecord(): SessionRecord | null {
+  try {
+    const raw = localStorage.getItem(LS_SESSION);
+    if (!raw) return null;
+    if (!raw.startsWith('{')) {
+      // Upgrade legacy bare userId string into timed session
+      const now = Date.now();
+      const upgraded: SessionRecord = {
+        userId: raw,
+        createdAt: new Date(now).toISOString(),
+        expiresAt: new Date(now + DEFAULT_SESSION_TTL_MS).toISOString(),
+      };
+      localStorage.setItem(LS_SESSION, JSON.stringify(upgraded));
+      return upgraded;
+    }
+    const parsed = JSON.parse(raw) as SessionRecord;
+    if (!parsed || !parsed.userId || !parsed.expiresAt) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function getActiveSessionStatus():
+  | { status: 'valid'; user: UserProfile; session: SessionRecord }
+  | { status: 'expired' }
+  | { status: 'none' } {
+  const session = getActiveSessionRecord();
+  if (!session) return { status: 'none' };
+
+  const expiresMs = new Date(session.expiresAt).getTime();
+  if (Number.isNaN(expiresMs) || Date.now() >= expiresMs) {
+    localStorage.removeItem(LS_SESSION);
+    return { status: 'expired' };
+  }
+
+  const users = getRegisteredUsers();
+  const user = users.find((u) => u.id === session.userId);
+  if (!user) {
+    localStorage.removeItem(LS_SESSION);
+    return { status: 'none' };
+  }
+
+  return { status: 'valid', user, session };
+}
+
+export function getActiveSessionUser(): UserProfile | null {
+  const res = getActiveSessionStatus();
+  return res.status === 'valid' ? res.user : null;
+}
+
+export function setActiveSessionUserId(
+  userId: string | null,
+  ttlMs: number = DEFAULT_SESSION_TTL_MS
+): SessionRecord | null {
+  if (userId) {
+    const now = Date.now();
+    const record: SessionRecord = {
+      userId,
+      createdAt: new Date(now).toISOString(),
+      expiresAt: new Date(now + ttlMs).toISOString(),
+    };
+    localStorage.setItem(LS_SESSION, JSON.stringify(record));
+    return record;
+  } else {
+    localStorage.removeItem(LS_SESSION);
+    return null;
+  }
+}
+
+export function extendActiveSession(ttlMs: number = DEFAULT_SESSION_TTL_MS): SessionRecord | null {
+  const status = getActiveSessionStatus();
+  if (status.status !== 'valid') return null;
+  return setActiveSessionUserId(status.user.id, ttlMs);
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export async function registerDemoUser(params: {
