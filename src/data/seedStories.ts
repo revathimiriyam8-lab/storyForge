@@ -229,3 +229,118 @@ export function createSeedWorlds(ownerId: string): WorldProject[] {
   return [world1, world2];
 }
 
+export const STORY_TEMPLATES: StoryTemplateSpec[] = [
+  {
+    id: 'tpl_observatory',
+    title: 'The Observatory of Velvet Ash',
+    subtitle: 'A Gothic Branching Mystery',
+    genre: 'Gothic Fantasy',
+    logline:
+      'On the night of the crimson eclipse, you ascend the Spire of Velvet Ash to recover a sealed star-ledger before the Chancellor locks the dome forever.',
+    coverImage: COVER_IMAGES.obsidianCrown,
+    buildStory: (ownerId, worldId) => {
+      const now = new Date().toISOString();
+      return {
+        id: `story_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        ownerId,
+        title: 'The Observatory of Velvet Ash',
+        subtitle: 'A Gothic Branching Mystery',
+        genre: 'Gothic Fantasy',
+        logline:
+          'On the night of the crimson eclipse, you ascend the Spire of Velvet Ash to recover a sealed star-ledger before the Chancellor locks the dome forever.',
+        coverImage: COVER_IMAGES.obsidianCrown,
+        folderId: 'folder_published',
+        isFavorite: true,
+        status: 'completed',
+        worldId,
+        completedEndingIds: [],
+        createdAt: now,
+        updatedAt: now,
+        variables: [
+          {
+            id: 'var_trust',
+            name: 'archivistTrust',
+            type: 'number',
+            initialValue: 0,
+            description: 'Measure of Seraphina Mire’s confidence in your motives.',
+          },
+          {
+            id: 'var_key',
+            name: 'hasCipherKey',
+            type: 'boolean',
+            initialValue: false,
+            description: 'Whether you possess the notched brass cipher key.',
+          },
+        ],
+        chapters: [
+          {
+            id: 'ch_1',
+            title: 'Chapter I: Ascent Under the Rose Moon',
+            order: 1,
+            summary: 'Arrival at the obsidian steps and first encounter with Seraphina.',
+          },
+          {
+            id: 'ch_2',
+            title: 'Chapter II: The Counterweight Vault',
+            order: 2,
+            summary: 'Navigating the scriptorium and facing the eclipse reckoning.',
+          },
+        ],
+        nodes: [
+          {
+            id: 'n_start',
+            type: 'start',
+            title: 'The Wind-Scoured Steps',
+            chapterId: 'ch_1',
+            sceneDescription: 'Opening arrival at the base of the Spire as velvet ash falls like snow.',
+            notes: 'Establish sensory atmosphere and the ticking clock of the eclipse.',
+            characterIds: ['char_seraphina'],
+            locationId: 'loc_observatory',
+            position: { x: 60, y: 180 },
+            content:
+              '<p>Fine plum-dark ash drifts across the basalt steps as the crescent moon turns the color of pressed roses. Above you, the brass dome of the Spire of Velvet Ash groans against the rising gale.</p><p>At the iron threshold stands <span class="character-mention">@Seraphina Mire</span>, lantern raised against the mist, her gloved fingers resting on the hilt of a notched brass key.</p><blockquote>"You are late," Seraphina says quietly. "The Chancellor’s bells ring in twenty minutes. Tell me plainly why you climbed here tonight."</blockquote>',
+            choices: [
+              {
+                id: 'c_start_1',
+                label: 'Show her Julian’s torn tide-chart in good faith',
+                targetNodeId: 'n_trust_scene',
+                effects: [
+                  { id: 'e1', variable: 'archivistTrust', operation: 'increment', value: 1 },
+                ],
+              },
+              {
+                id: 'c_start_2',
+                label: 'Slip past her into the shadow of the lower scriptorium',
+                targetNodeId: 'n_catacomb_scene',
+                effects: [],
+              },
+            ],
+          },
+          {
+            id: 'n_trust_scene',
+            type: 'scene',
+            title: 'The Whisper Gallery',
+            chapterId: 'ch_1',
+            sceneDescription: 'Seraphina examines Julian’s chart under the gallery lamp.',
+            notes: 'Reward honesty with lore and an opportunity to earn the key.',
+            characterIds: ['char_seraphina', 'char_julian'],
+            locationId: 'loc_observatory',
+            position: { x: 380, y: 60 },
+            content:
+              '<p>Seraphina’s gaze softens as she traces the faded vermilion ink on Julian’s margin notes. For a heartbeat, the rigid posture of the Chief Archivist gives way to grief.</p><blockquote>"He always underlined the southern currents twice," she murmurs. "If the vault seals tonight, three harbor towns will flood at dawn."</blockquote><p>She unclips the notched brass cipher key from her wool coat and holds it between you.</p>',
+            choices: [
+              {
+                id: 'c_trust_1',
+                label: 'Accept the cipher key and swear to protect the archives',
+                targetNodeId: 'n_dome_choice',
+                effects: [
+                  { id: 'e2', variable: 'hasCipherKey', operation: 'set', value: true },
+                  { id: 'e3', variable: 'archivistTrust', operation: 'increment', value: 1 },
+                ],
+              },
+              {
+                id: 'c_trust_2',
+                label: 'Leave the key with her and rush ahead to confront Corin',
+                targetNodeId: 'n_dome_choice',
+                effects: [],
+              },
