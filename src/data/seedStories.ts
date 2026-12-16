@@ -689,3 +689,118 @@ export const STORY_TEMPLATES: StoryTemplateSpec[] = [
           {
             id: 'on_start',
             type: 'start',
+            title: 'Beneath the Glass Canopy',
+            chapterId: 'ch_o1',
+            sceneDescription: 'Quiet dawn inside the orbital conservatory.',
+            notes: '',
+            characterIds: [],
+            position: { x: 80, y: 160 },
+            content:
+              '<p>Below the curved mullions of Arcadia Dome, the plum-tinted bands of the ringed planet turn slowly through silence. Condensation beads along fern fronds as the orbital alarm chimes a single low note.</p><p>Two thermal coolant cells remain in reserve before the outer ring enters eclipse shadow.</p>',
+            choices: [
+              {
+                id: 'oc_1',
+                label: 'Divert one coolant cell to preserve the heirloom orchard',
+                targetNodeId: 'on_hub',
+                effects: [{ id: 'oe_1', variable: 'coolantReserve', operation: 'decrement', value: 1 }],
+              },
+              {
+                id: 'oc_2',
+                label: 'Hold both cells for the emergency communications mast',
+                targetNodeId: 'on_hub',
+                effects: [],
+              },
+            ],
+          },
+          {
+            id: 'on_hub',
+            type: 'choice',
+            title: 'Eclipse Horizon',
+            chapterId: 'ch_o1',
+            sceneDescription: 'Shadow sweeps across the ring plane.',
+            notes: '',
+            characterIds: [],
+            position: { x: 430, y: 160 },
+            content:
+              '<p>Frost feathers across the upper glass panes as sunlight slips behind the planetary rings. On your console, the deep-space relay blinks—waiting for power.</p>',
+            choices: [
+              {
+                id: 'oc_hub_1',
+                label: 'Attempt full-power distress broadcast to the outer relay',
+                targetNodeId: 'on_cond_coolant',
+              },
+            ],
+          },
+          {
+            id: 'on_cond_coolant',
+            type: 'condition',
+            title: 'Check: Coolant Reserve >= 2',
+            chapterId: 'ch_o1',
+            sceneDescription: 'Checks whether enough coolant remains for the relay surge.',
+            notes: '',
+            characterIds: [],
+            position: { x: 760, y: 160 },
+            content: '<p>Verifying thermal buffer…</p>',
+            choices: [],
+            conditionRule: {
+              variable: 'coolantReserve',
+              operator: 'gte',
+              value: 2,
+              trueTargetId: 'on_end_signal',
+              falseTargetId: 'on_end_garden',
+            },
+          },
+          {
+            id: 'on_end_signal',
+            type: 'ending',
+            title: 'Ending I: Echo Across the Rings',
+            chapterId: 'ch_o1',
+            endingTone: 'triumph',
+            sceneDescription: 'Relay reaches the relief vessel; orchard rests in frost dormancy.',
+            notes: '',
+            characterIds: [],
+            position: { x: 1090, y: 70 },
+            content:
+              '<p>Both coolant cells absorb the transmitter’s heat spike. Across ninety million kilometers of dust and ice, a steady carrier wave answers back—a relief tender is changing course.</p>',
+            choices: [],
+          },
+          {
+            id: 'on_end_garden',
+            type: 'ending',
+            title: 'Ending II: The Winter Sanctuary',
+            chapterId: 'ch_o1',
+            endingTone: 'bittersweet',
+            sceneDescription: 'The orchard survives in silence until the next orbital season.',
+            notes: '',
+            characterIds: [],
+            position: { x: 1090, y: 260 },
+            content:
+              '<p>The relay falls quiet, yet beneath the warm mist of the conserved core, every blossom in the heirloom orchard opens intact—a living archive waiting for spring.</p>',
+            choices: [],
+          },
+        ],
+        revisions: [],
+      };
+    },
+  },
+];
+
+export function createSeedDataForUser(ownerId: string): {
+  worlds: WorldProject[];
+  stories: Story[];
+  folders: StoryFolder[];
+} {
+  const worlds = createSeedWorlds(ownerId);
+  const folders: StoryFolder[] = [
+    { id: 'folder_published', name: 'Featured Chronicles', description: 'Polished multi-ending stories' },
+    { id: 'folder_drafts', name: 'Works in Progress', description: 'Active drafts and experiments' },
+  ];
+
+  const stories = [
+    STORY_TEMPLATES[0].buildStory(ownerId, worlds[0].id),
+    STORY_TEMPLATES[1].buildStory(ownerId, worlds[1].id),
+    STORY_TEMPLATES[2].buildStory(ownerId, worlds[0].id),
+  ];
+
+  return { worlds, stories, folders };
+}
