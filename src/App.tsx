@@ -239,3 +239,124 @@ export default function App() {
         const loadedBackups = await getBackupsForUser(loggedInUser.id);
 
         if (templateIdToClone) {
+          const tpl = STORY_TEMPLATES.find((t) => t.id === templateIdToClone);
+          if (tpl) {
+            const cloned = tpl.buildStory(loggedInUser.id, loadedWorlds[0]?.id);
+            await saveStory(cloned);
+            loadedStories = [cloned, ...loadedStories];
+            setActiveStoryId(cloned.id);
+            setSelectedNodeId(cloned.nodes[0]?.id || null);
+            navigateModule('editor');
+          }
+        } else if (loadedStories[0]) {
+          setActiveStoryId((prev) =>
+            prev && loadedStories.some((s) => s.id === prev) ? prev : loadedStories[0].id
+          );
+          setSelectedNodeId((prev) => prev || loadedStories[0].nodes[0]?.id || null);
+        }
+
+        setStories(loadedStories);
+        setWorlds(loadedWorlds);
+        setFolders(loadedFolders);
+        setBackups(loadedBackups);
+        if (loadedWorlds[0]) {
+          setActiveWorldId((prev) => prev || loadedWorlds[0].id);
+        }
+      } catch {
+        setStorageError('Could not load workspace data from IndexedDB in this browser.');
+      } finally {
+        setLoadingWorkspace(false);
+      }
+    },
+    [navigateModule]
+  );
+
+  useEffect(() => {
+    if (user && route === 'studio') {
+      hydrateUserWorkspace(user, pendingTemplateId);
+      if (pendingTemplateId) setPendingTemplateId(undefined);
+    }
+  }, [user, route, hydrateUserWorkspace, pendingTemplateId]);
+
+  const activeStory = useMemo(() => {
+    return stories.find((s) => s.id === activeStoryId) || stories[0] || null;
+  }, [stories, activeStoryId]);
+
+  const linkedWorld = useMemo(() => {
+    if (!activeStory?.worldId) return worlds[0] || null;
+    return worlds.find((w) => w.id === activeStory.worldId) || worlds[0] || null;
+  }, [activeStory, worlds]);
+
+  const handleOpenAuth = (mode: 'login' | 'register', tplId?: string) => {
+    const session = getActiveSessionStatus();
+    if (session.status === 'valid') {
+      setUser(session.user);
+      if (tplId) setPendingTemplateId(tplId);
+      setRoute('studio');
+      navigateModule('dashboard');
+      return;
+    }
+    setAuthNotice(null);
+    setAuthMode(mode);
+    setPendingTemplateId(tplId);
+    setRoute('auth');
+    setHashQuietly(mode === 'register' ? '#/register' : '#/login');
+  };
+
+  const handleEnterDemo = async (tplId?: string) => {
+    setPendingTemplateId(tplId);
+    const demoUser = await enterInstantDemoAccount();
+    setAuthNotice(null);
+    setUser(demoUser);
+    setRoute('studio');
+    navigateModule(tplId ? 'editor' : 'dashboard');
+  };
+
+  const handleAuthenticated = (loggedUser: UserProfile) => {
+    setAuthNotice(null);
+    setUser(loggedUser);
+    const targetMod = pendingTemplateId ? 'editor' : postAuthModule || 'dashboard';
+    setPostAuthModule('dashboard');
+    setRoute('studio');
+    navigateModule(targetMod);
+  };
+
+  const handleLogout = () => {
+    setActiveSessionUserId(null);
+    setUser(null);
+    setStories([]);
+    setWorlds([]);
+    setActiveStoryId(null);
+    setAuthNotice(null);
+    setActiveModule('dashboard');
+    setRoute('landing');
+    setHashQuietly('#/');
+  };
+
+  const handleUpdateStory = useCallback((updated: Story) => {
+    const stamped: Story = { ...updated, updatedAt: new Date().toISOString() };
+    setStories((prev) => prev.map((s) => (s.id === stamped.id ? stamped : s)));
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+    }
+    saveTimerRef.current = window.setTimeout(async () => {
+      try {
+        await saveStory(stamped);
+        setStorageError(null);
+        setLastSavedAt(
+          new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        );
+      } catch {
+        setStorageError('Autosave failed — check browser storage quota.');
+      }
+    }, 350);
+  }, []);
+
+  const handleCreateStory = async (created: Story) => {
+    try {
+      await saveStory(created);
+      setStorageError(null);
+      setStories((prev) => [created, ...prev]);
+      setActiveStoryId(created.id);
+      setSelectedNodeId(created.nodes[0]?.id || null);
+      navigateModule('editor');
