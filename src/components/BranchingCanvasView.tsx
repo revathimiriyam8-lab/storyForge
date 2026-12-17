@@ -1264,3 +1264,213 @@ const CanvasInner: React.FC<BranchingCanvasViewProps> = ({
                                           : c
                                       );
                                       updateActiveNode({ choices: next });
+                                    }}
+                                    className="rounded border border-[#352A4B] bg-[#161120] px-1.5 py-1 text-[11px] text-[#F3ECE1]"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const next = activeNode.choices.map((c) =>
+                                        c.id === ch.id
+                                          ? {
+                                              ...c,
+                                              effects: (c.effects || []).filter((x) => x.id !== eff.id),
+                                            }
+                                          : c
+                                      );
+                                      updateActiveNode({ choices: next });
+                                    }}
+                                    className="text-[11px] text-[#9E92A8] hover:text-[#FCA5A5] cursor-pointer"
+                                  >
+                                    Remove
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+
+                {story.nodes.length > 1 && (
+                  <div className="pt-4 border-t border-[#261E37]">
+                    <button
+                      type="button"
+                      onClick={handleDeleteSelectedNode}
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#6E2D40] bg-[#28141E] px-3 py-2 text-xs font-medium text-[#F5C2CE] hover:bg-[#3A1C2A] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete Node from Graph
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="text-xs text-[#9E92A8]">
+                Click any node on the canvas to configure its title, branches, and state effects.
+              </div>
+            )
+          )}
+
+          {rightTab === 'validation' && (
+            <div className="space-y-4">
+              <div className="rounded-lg border border-[#2C233E] bg-[#0E0B14] p-4 space-y-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-[#9E92A8]">Start Nodes</span>
+                  <span className="font-mono-tabular text-[#F3ECE1]">{validation.startNodeIds.length}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#9E92A8]">Reachable Endings</span>
+                  <span className="font-mono-tabular text-[#F3ECE1]">
+                    {validation.reachableEndingIds.length} / {validation.endingNodeIds.length}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#9E92A8]">Unreachable Nodes</span>
+                  <span className="font-mono-tabular text-[#FBBF24]">
+                    {validation.unreachableNodeIds.length}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#9E92A8]">Dead Ends</span>
+                  <span className="font-mono-tabular text-[#FCA5A5]">
+                    {validation.deadEndNodeIds.length}
+                  </span>
+                </div>
+              </div>
+
+              {validation.issues.length === 0 ? (
+                <div className="rounded-lg border border-[#244B3A] bg-[#11241B] p-4 text-xs text-[#A7F3D0]">
+                  Every scene and ending is reachable from the Start node with valid transitions.
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {validation.issues.map((issue) => (
+                    <div
+                      key={issue.id}
+                      className={`rounded-lg border p-3 text-xs space-y-2 ${
+                        issue.severity === 'error'
+                          ? 'border-[#7F2E3E] bg-[#26121A] text-[#FECDD3]'
+                          : 'border-[#784F1E] bg-[#241A10] text-[#FDE68A]'
+                      }`}
+                    >
+                      <div className="font-medium leading-relaxed">{issue.message}</div>
+                      {issue.nodeId && (
+                        <button
+                          type="button"
+                          onClick={() => focusNode(issue.nodeId!)}
+                          className="text-[11px] font-semibold underline cursor-pointer"
+                        >
+                          Focus Node on Canvas
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {rightTab === 'variables' && (
+            <div className="space-y-5">
+              <form onSubmit={handleAddVariable} noValidate className="rounded-lg border border-[#2C233E] bg-[#0E0B14] p-4 space-y-3">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#E07A91]">
+                  <Variable className="w-3.5 h-3.5" />
+                  Add Story State Variable
+                </div>
+                <input
+                  type="text"
+                  value={newVarName}
+                  onChange={(e) => {
+                    setNewVarName(e.target.value);
+                    setVarError('');
+                  }}
+                  placeholder="Variable name (e.g. hasPasskey)"
+                  className="w-full rounded border border-[#352A4B] bg-[#161120] px-2.5 py-1.5 text-xs text-[#F3ECE1]"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    value={newVarType}
+                    onChange={(e) => {
+                      const t = e.target.value as 'boolean' | 'number' | 'string';
+                      setNewVarType(t);
+                      setNewVarInitial(t === 'boolean' ? 'false' : t === 'number' ? '0' : '');
+                    }}
+                    className="rounded border border-[#352A4B] bg-[#161120] px-2.5 py-1.5 text-xs text-[#F3ECE1]"
+                  >
+                    <option value="boolean">Boolean</option>
+                    <option value="number">Number</option>
+                    <option value="string">Text</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={newVarInitial}
+                    onChange={(e) => setNewVarInitial(e.target.value)}
+                    placeholder="Initial value"
+                    className="rounded border border-[#352A4B] bg-[#161120] px-2.5 py-1.5 text-xs text-[#F3ECE1]"
+                  />
+                </div>
+                {varError && (
+                  <p className="text-[11px] text-[#FCA5A5]">{varError}</p>
+                )}
+                <button
+                  type="submit"
+                  className="w-full rounded bg-[#C94A67] py-1.5 text-xs font-semibold text-white hover:bg-[#D65A76] cursor-pointer"
+                >
+                  Create Variable
+                </button>
+              </form>
+
+              <div className="space-y-2">
+                {story.variables.length === 0 ? (
+                  <div className="rounded-lg border border-[#2C233E] bg-[#0E0B14] p-4 text-xs text-[#9E92A8]">
+                    No state variables yet. Add a boolean, number, or text variable to gate choices and condition nodes.
+                  </div>
+                ) : (
+                  story.variables.map((v) => (
+                    <div
+                      key={v.id}
+                      className="rounded-lg border border-[#2C233E] bg-[#0E0B14] p-3 flex items-center justify-between gap-2"
+                    >
+                      <div>
+                        <div className="font-mono-tabular text-xs font-semibold text-[#F3ECE1]">
+                          {v.name}
+                        </div>
+                        <div className="text-[11px] text-[#9E92A8]">
+                          {v.type} · initial: {String(v.initialValue)}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          commitMutation(
+                            story.nodes,
+                            story.variables.filter((x) => x.id !== v.id)
+                          )
+                        }
+                        className="text-[#9E92A8] hover:text-[#FCA5A5] cursor-pointer"
+                        aria-label={`Delete variable ${v.name}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+};
+
+export const BranchingCanvasView: React.FC<BranchingCanvasViewProps> = (props) => {
+  return (
+    <ReactFlowProvider>
+      <CanvasInner {...props} />
+    </ReactFlowProvider>
+  );
+};
