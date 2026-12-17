@@ -121,3 +121,125 @@ export const ExportManagerView: React.FC<ExportManagerViewProps> = ({
     const safeCh = chapter.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     downloadTextFile(
       `${safeCh || 'chapter'}.${ext}`,
+      lines.join('\n'),
+      ext === 'md' ? 'text/markdown' : 'text/plain'
+    );
+    setStatusMessage({ text: `Exported "${chapter.title}" as .${ext}.`, tone: 'success' });
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPendingArchiveRestore(null);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+
+      // Handle full studio backup archive JSON
+      if (parsed && parsed.format === 'storyforge-backup-v1' && Array.isArray(parsed.stories)) {
+        const importedWorlds: WorldProject[] = Array.isArray(parsed.worlds) ? parsed.worlds : [];
+        const importedFolders: StoryFolder[] = Array.isArray(parsed.folders) ? parsed.folders : [];
+        const archiveBackup: StudioBackup = {
+          id: `archive_${Date.now()}`,
+          ownerId,
+          label: `Archive (${file.name})`,
+          createdAt: parsed.createdAt || new Date().toISOString(),
+          storyCount: parsed.stories.length,
+          worldCount: importedWorlds.length,
+          stories: parsed.stories,
+          worlds: importedWorlds,
+          folders: importedFolders,
+        };
+        setPendingArchiveRestore(archiveBackup);
+        setStatusMessage({
+          text: `Loaded studio archive "${file.name}". Confirm restoration below to apply.`,
+          tone: 'success',
+        });
+        return;
+      }
+
+      // Handle single Story JSON export
+      const rawStory: Story | undefined =
+        parsed?.story || (parsed?.nodes && parsed?.title ? parsed : undefined);
+      if (!rawStory || !Array.isArray(rawStory.nodes) || !rawStory.title) {
+        setStatusMessage({
+          text: 'Invalid StoryForge JSON file. Expected a story export or studio backup archive.',
+          tone: 'error',
+        });
+        return;
+      }
+      const now = new Date().toISOString();
+      const importedStory: Story = {
+        ...rawStory,
+        id: `story_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        ownerId,
+        title: `${rawStory.title} (Imported)`,
+        completedEndingIds: Array.isArray(rawStory.completedEndingIds)
+          ? rawStory.completedEndingIds
+          : [],
+        chapters: Array.isArray(rawStory.chapters) ? rawStory.chapters : [],
+        variables: Array.isArray(rawStory.variables) ? rawStory.variables : [],
+        revisions: Array.isArray(rawStory.revisions) ? rawStory.revisions : [],
+        createdAt: now,
+        updatedAt: now,
+      };
+      let importedWorld: WorldProject | undefined;
+      if (parsed.world && parsed.world.name) {
+        const nextWorld: WorldProject = {
+          ...parsed.world,
+          id: `world_${Date.now()}`,
+          ownerId,
+          updatedAt: now,
+        };
+        importedWorld = nextWorld;
+        importedStory.worldId = nextWorld.id;
+      }
+      onImportStory(importedStory, importedWorld);
+      setStatusMessage({
+        text: `Imported "${importedStory.title}" successfully.`,
+        tone: 'success',
+      });
+    } catch {
+      setStatusMessage({
+        text: 'Failed to parse JSON file. Check that the file contains valid JSON.',
+        tone: 'error',
+      });
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleDownloadFullBackup = () => {
+    const payload = {
+      format: 'storyforge-backup-v1',
+      createdAt: new Date().toISOString(),
+      stories,
+      worlds,
+      folders,
+    };
+    downloadTextFile(
+      `storyforge-studio-backup-${new Date().toISOString().slice(0, 10)}.json`,
+      JSON.stringify(payload, null, 2)
+    );
+    setStatusMessage({ text: 'Downloaded full studio backup archive.', tone: 'success' });
+  };
+
+  return (
+    <div className="mx-auto max-w-[1200px] px-6 py-8 space-y-8">
+      <div className="no-print space-y-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <h1 className="font-display text-3xl font-semibold text-[#F3ECE1] tracking-tight">
+              Export, Print & Studio Backups
+            </h1>
+            <p className="text-sm text-[#B8AEBF] mt-1">
+              Export portable JSON manuscripts, download individual chapters, print book documents, or restore full workspace archives.
+            </p>
+          </div>
+        </div>
+
+        {statusMessage && (
+          <div
+            className={`rounded-lg border px-4 py-3 text-xs ${
+              statusMessage.tone === 'error'
+                ? 'border-[#9E3D56] bg-[#301622] text-[#F5C2CE]'
