@@ -215,3 +215,112 @@ export const StoryPlayerView: React.FC<StoryPlayerViewProps> = ({
               isCream
                 ? 'border-[#CBBDA9] bg-[#F8F3EC] text-[#1B1424]'
                 : 'border-[#352A4B] bg-[#1B1426] text-[#F3ECE1]'
+            }`}
+          >
+            Text: {fontSize === 'normal' ? 'Standard' : 'Large'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setReaderTheme((t) => (t === 'midnight' ? 'cream' : 'midnight'))}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer ${
+              isCream
+                ? 'border-[#CBBDA9] bg-[#1B1424] text-[#F3ECE1]'
+                : 'border-[#352A4B] bg-[#F5EFE6] text-[#1B1424]'
+            }`}
+          >
+            {isCream ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+            {isCream ? 'Midnight Mode' : 'Cream Paper'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowTracker((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer ${
+              isCream
+                ? 'border-[#CBBDA9] bg-[#F8F3EC] text-[#1B1424]'
+                : 'border-[#352A4B] bg-[#1B1426] text-[#F3ECE1]'
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            Path Log
+          </button>
+        </div>
+      </div>
+
+      {/* Player Layout */}
+      <div className="mx-auto max-w-[1200px] px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Reading Surface */}
+        <article className={`${showTracker ? 'lg:col-span-8' : 'lg:col-span-12'} mx-auto w-full max-w-[68ch]`}>
+          {currentNode ? (
+            <div className="space-y-8">
+              <header className="space-y-2 pb-5 border-b border-current/15">
+                <div className={`text-xs font-medium ${isCream ? 'text-[#8F2D49]' : 'text-[#E07A91]'}`}>
+                  {story.title}
+                  {activeChapter ? ` · ${activeChapter.title}` : ''}
+                  {activeLocation ? ` · ${activeLocation.name}` : ''}
+                </div>
+                <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-tight">
+                  {currentNode.title}
+                </h1>
+              </header>
+
+              <div
+                className={`story-prose ${
+                  fontSize === 'large' ? 'text-lg leading-relaxed' : 'text-base leading-relaxed'
+                }`}
+                dangerouslySetInnerHTML={{ __html: currentNode.content }}
+              />
+
+              {/* Choices or Ending Summary */}
+              {currentNode.type === 'ending' ? (
+                <div
+                  className={`rounded-xl border p-6 space-y-4 ${
+                    isCream
+                      ? 'border-[#D1C4B2] bg-[#EBE1D2]'
+                      : 'border-[#4D2A4A] bg-[#191224]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <Award className={`w-4 h-4 ${isCream ? 'text-[#8F2D49]' : 'text-[#E07A91]'}`} />
+                    <span className="capitalize">
+                      {currentNode.endingTone || 'Story'} Ending Reached
+                    </span>
+                  </div>
+                  <p className="text-xs opacity-80">
+                    You have discovered {story.completedEndingIds.length} of {endingNodes.length}{' '}
+                    endings in this chronicle.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleRestart}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#C94A67] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#D65A76] cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Play Again for Another Ending
+                  </button>
+                </div>
+              ) : availableChoices.length > 0 ? (
+                <div className="space-y-3 pt-4">
+                  <p className="text-xs font-semibold opacity-70">Make your choice</p>
+                  {availableChoices.map((ch) => (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => handleChoose(ch)}
+                      className={`w-full flex items-center justify-between gap-4 rounded-xl border px-5 py-4 text-left text-sm font-medium transition-colors cursor-pointer ${
+                        isCream
+                          ? 'border-[#CFC1AE] bg-white/80 hover:border-[#B83B5E] hover:bg-white text-[#1B1424]'
+                          : 'border-[#3B2E52] bg-[#161120] hover:border-[#D65A76] hover:bg-[#221A33] text-[#F3ECE1]'
+                      }`}
+                    >
+                      <span>{ch.label}</span>
+                      <ArrowRight className={`w-4 h-4 shrink-0 ${isCream ? 'text-[#B83B5E]' : 'text-[#E07A91]'}`} />
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-[#7F2E3E] bg-[#26121A] p-5 text-xs text-[#FECDD3] space-y-3">
+                  <p>
+                    This scene has no valid outgoing choices yet. Open the Branching Canvas to link it to the next scene or an ending.
+                  </p>
+                  <button
+                    type="button"
