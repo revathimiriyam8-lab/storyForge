@@ -420,3 +420,214 @@ const CanvasInner: React.FC<BranchingCanvasViewProps> = ({
   const handleEdgesDelete = useCallback(
     (deletedEdges: Edge[]) => {
       if (deletedEdges.length === 0) return;
+      const nextNodes = story.nodes.map((node) => {
+        const matching = deletedEdges.filter((e) => e.source === node.id);
+        if (matching.length === 0) return node;
+
+        if (node.type === 'condition' && node.conditionRule) {
+          let updatedRule = { ...node.conditionRule };
+          for (const edge of matching) {
+            if (edge.sourceHandle === 'true' || edge.data?.branch === 'true') {
+              updatedRule = { ...updatedRule, trueTargetId: '' };
+            }
+            if (edge.sourceHandle === 'false' || edge.data?.branch === 'false') {
+              updatedRule = { ...updatedRule, falseTargetId: '' };
+            }
+          }
+          return { ...node, conditionRule: updatedRule };
+        }
+
+        const deletedChoiceIds = new Set(
+          matching.map((e) => e.data?.choiceId).filter((id): id is string => typeof id === 'string')
+        );
+        return {
+          ...node,
+          choices: node.choices.map((ch) =>
+            deletedChoiceIds.has(ch.id) || matching.some((e) => e.target === ch.targetNodeId && deletedChoiceIds.size === 0)
+              ? { ...ch, targetNodeId: '' }
+              : ch
+          ),
+        };
+      });
+      commitMutation(nextNodes);
+    },
+    [story.nodes, commitMutation]
+  );
+
+  const handleAddNode = (type: StoryNodeType) => {
+    const defaultChapterId = story.chapters[0]?.id || '';
+    const offset = story.nodes.length;
+    const basePos = {
+      x: 160 + (offset % 4) * 280,
+      y: 120 + Math.floor(offset / 4) * 190,
+    };
+
+    const newNode: StoryNode = {
+      id: `node_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+      type,
+      title:
+        type === 'start'
+          ? 'New Start Point'
+          : type === 'condition'
+          ? 'Condition Check'
+          : type === 'ending'
+          ? 'New Ending'
+          : type === 'choice'
+          ? 'Decision Crossroads'
+          : `Scene ${offset + 1}`,
+      chapterId: defaultChapterId,
+      sceneDescription: '',
+      notes: '',
+      characterIds: [],
+      position: basePos,
+      content:
+        type === 'ending'
+          ? '<p>Conclude this narrative branch.</p>'
+          : type === 'condition'
+          ? '<p>Evaluating branch state...</p>'
+          : '<p>Describe what happens in this node...</p>',
+      choices: [],
+      conditionRule:
+        type === 'condition'
+          ? {
+              variable: story.variables[0]?.name || '',
+              operator: 'eq',
+              value: story.variables[0]?.initialValue ?? true,
+              trueTargetId: '',
+              falseTargetId: '',
+            }
+          : undefined,
+      endingTone: type === 'ending' ? 'mystery' : undefined,
+    };
+
+    commitMutation([...story.nodes, newNode]);
+    onSelectNodeId(newNode.id);
+    setRightTab('inspector');
+  };
+
+  const activeNode = useMemo(
+    () => story.nodes.find((n) => n.id === selectedNodeId) || null,
+    [story.nodes, selectedNodeId]
+  );
+
+  const updateActiveNode = (patch: Partial<StoryNode>) => {
+    if (!activeNode) return;
+    const nextNodes = story.nodes.map((n) =>
+      n.id === activeNode.id ? { ...n, ...patch } : n
+    );
+    commitMutation(nextNodes);
+  };
+
+  const handleDeleteSelectedNode = () => {
+    if (!activeNode || story.nodes.length <= 1) return;
+    const remaining = story.nodes
+      .filter((n) => n.id !== activeNode.id)
+      .map((n) => ({
+        ...n,
+        choices: n.choices.filter((c) => c.targetNodeId !== activeNode.id),
+        conditionRule: n.conditionRule
+          ? {
+              ...n.conditionRule,
+              trueTargetId: n.conditionRule.trueTargetId === activeNode.id ? '' : n.conditionRule.trueTargetId,
+              falseTargetId: n.conditionRule.falseTargetId === activeNode.id ? '' : n.conditionRule.falseTargetId,
+            }
+          : undefined,
+      }));
+    commitMutation(remaining);
+    onSelectNodeId(remaining[0]?.id || null);
+  };
+
+  const focusNode = (nodeId: string) => {
+    const target = story.nodes.find((n) => n.id === nodeId);
+    if (!target) return;
+    onSelectNodeId(nodeId);
+    setCenter(target.position.x + 120, target.position.y + 60, { zoom: 1, duration: 300 });
+  };
+
+  // Variable Manager State
+  const [newVarName, setNewVarName] = useState('');
+  const [newVarType, setNewVarType] = useState<'boolean' | 'number' | 'string'>('boolean');
+  const [newVarInitial, setNewVarInitial] = useState('false');
+  const [varError, setVarError] = useState('');
+
+  const handleAddVariable = (e: React.FormEvent) => {
+    e.preventDefault();
+    setVarError('');
+    const cleanName = newVarName.trim().replace(/\s+/g, '');
+    if (!cleanName) {
+      setVarError('Enter a variable identifier (letters/numbers, no spaces).');
+      return;
+    }
+    if (story.variables.some((v) => v.name.toLowerCase() === cleanName.toLowerCase())) {
+      setVarError(`Variable "${cleanName}" already exists.`);
+      return;
+    }
+    const parsedInitial =
+      newVarType === 'boolean'
+        ? newVarInitial === 'true'
+        : newVarType === 'number'
+        ? Number(newVarInitial) || 0
+        : newVarInitial;
+    const nextVar: StoryVariable = {
+      id: `var_${Date.now()}`,
+      name: cleanName,
+      type: newVarType,
+      initialValue: parsedInitial,
+      description: '',
+    };
+    commitMutation(story.nodes, [...story.variables, nextVar]);
+    setNewVarName('');
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 h-full min-h-0">
+      {/* Main Interactive Flow Canvas */}
+      <div className="lg:col-span-8 flex flex-col h-[500px] lg:h-full min-h-[440px] relative bg-[#0B0910]">
+        {/* Canvas Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2C233E] bg-[#14101D] px-4 py-2.5 z-10">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { type: 'scene', label: 'Scene' },
+                { type: 'choice', label: 'Choice' },
+                { type: 'condition', label: 'Condition' },
+                { type: 'ending', label: 'Ending' },
+                { type: 'start', label: 'Start' },
+              ] as const
+            ).map((btn) => (
+              <button
+                key={btn.type}
+                type="button"
+                onClick={() => handleAddNode(btn.type)}
+                className="inline-flex items-center gap-1 rounded-md border border-[#352A4B] bg-[#1C1529] px-2.5 py-1.5 text-xs font-medium text-[#F3ECE1] hover:border-[#D65A76] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 text-[#E07A91]" />
+                {btn.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleUndo}
+              disabled={undoStack.length === 0}
+              className="inline-flex items-center gap-1 rounded-md border border-[#352A4B] bg-[#1C1529] px-2.5 py-1.5 text-xs text-[#F3ECE1] disabled:opacity-40 hover:border-[#D65A76] cursor-pointer"
+              title="Undo (Ctrl+Z)"
+            >
+              <Undo2 className="w-3.5 h-3.5" />
+              Undo
+            </button>
+            <button
+              type="button"
+              onClick={handleRedo}
+              disabled={redoStack.length === 0}
+              className="inline-flex items-center gap-1 rounded-md border border-[#352A4B] bg-[#1C1529] px-2.5 py-1.5 text-xs text-[#F3ECE1] disabled:opacity-40 hover:border-[#D65A76] cursor-pointer"
+              title="Redo (Ctrl+Y)"
+            >
+              <Redo2 className="w-3.5 h-3.5" />
+              Redo
+            </button>
+            <button
+              type="button"
+              onClick={() => fitView({ padding: 0.2 })}
