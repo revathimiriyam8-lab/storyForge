@@ -563,3 +563,116 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         )}
       </section>
 
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-[#2C233E]">
+        <div className="lg:col-span-6 rounded-xl border border-[#2C233E] bg-[#161120] p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 text-[#E07A91]" />
+              <h2 className="font-display text-lg font-semibold text-[#F3ECE1]">
+                Character Library
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenStory(stories[0]?.id || '', 'world')}
+              className="text-xs font-medium text-[#E07A91] hover:underline cursor-pointer"
+            >
+              Open World Studio
+            </button>
+          </div>
+          <div className="divide-y divide-[#251D36]">
+            {allCharacters.length === 0 ? (
+              <div className="py-6 text-xs text-[#9E92A8]">
+                No characters created yet. Open World Studio to build your cast roster.
+              </div>
+            ) : (
+              allCharacters.slice(0, 4).map((char) => (
+                <div key={char.id} className="py-3 flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-[#F3ECE1] truncate">{char.name}</div>
+                    <div className="text-xs text-[#9E92A8] truncate">
+                      {char.role} · {char.worldName}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectWorld(char.worldId)}
+                    className="text-xs text-[#B8AEBF] hover:text-[#F3ECE1] whitespace-nowrap cursor-pointer"
+                  >
+                    Inspect
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 rounded-xl border border-[#2C233E] bg-[#161120] p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Globe className="w-4 h-4 text-[#E07A91]" />
+              <h2 className="font-display text-lg font-semibold text-[#F3ECE1]">
+                World-Building Projects
+              </h2>
+            </div>
+            <span className="text-xs text-[#9E92A8] font-mono-tabular">{worlds.length} Worlds</span>
+          </div>
+          <div className="space-y-3">
+            {worlds.length === 0 ? (
+              <div className="rounded-lg border border-[#2A213C] bg-[#110D19] p-6 text-center text-xs text-[#9E92A8]">
+                No world-building projects yet. Open World Studio to create a setting bible.
+              </div>
+            ) : (
+              worlds.map((w) => (
+                <div
+                  key={w.id}
+                  className="rounded-lg border border-[#2A213C] bg-[#110D19] p-4 flex items-center justify-between gap-4"
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-[#F3ECE1] truncate">{w.name}</div>
+                    <div className="text-xs text-[#A89BB5] mt-0.5">
+                      {w.genre} · {w.characters.length} characters · {w.locations.length} locations · {w.factions.length} factions
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectWorld(w.id)}
+                    className="rounded-lg border border-[#3B2E52] bg-[#1E172C] px-3 py-1.5 text-xs font-medium text-[#F3ECE1] hover:border-[#D65A76] whitespace-nowrap cursor-pointer"
+                  >
+                    Open Bible
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
+
+      {newModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Create New Story"
+        >
+          <div className="w-full max-w-2xl rounded-xl border border-[#3B2E52] bg-[#161120] p-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="font-display text-2xl font-semibold text-[#F3ECE1]">
+                Create a New Story
+              </h2>
+              <button
+                type="button"
+                onClick={() => setNewModalOpen(false)}
+                className="rounded p-1 text-[#B8AEBF] hover:bg-[#241C34] hover:text-[#F3ECE1] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="mb-6">
+              <h3 className="text-xs font-semibold text-[#E07A91] mb-3">
+                Clone from a Starter Template
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {STORY_TEMPLATES.map((tpl) => (
+                  <button
