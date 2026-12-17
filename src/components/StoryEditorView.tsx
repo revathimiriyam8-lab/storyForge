@@ -374,3 +374,129 @@ export const StoryEditorView: React.FC<StoryEditorViewProps> = ({
                   <div className="flex items-center justify-between gap-1 px-2 py-1">
                     <span className="text-xs font-semibold text-[#F3ECE1] truncate">
                       {ch.title}
+                    </span>
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingChapterId(ch.id);
+                          setEditingChapterTitle(ch.title);
+                          setConfirmDeleteChapterId(null);
+                        }}
+                        className="rounded p-1 text-[#9E92A8] hover:bg-[#241C34] hover:text-[#F3ECE1] cursor-pointer"
+                        title="Rename chapter"
+                      >
+                        <Pencil className="w-3 h-3" />
+                      </button>
+                      {story.chapters.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteChapterId(ch.id)}
+                          className="rounded p-1 text-[#9E92A8] hover:bg-[#331724] hover:text-[#F5C2CE] cursor-pointer"
+                          title="Delete chapter"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleAddSceneToChapter(ch.id)}
+                        className="rounded p-1 text-[#9E92A8] hover:bg-[#241C34] hover:text-[#F3ECE1] cursor-pointer"
+                        title="Add scene to chapter"
+                      >
+                        <FilePlus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-1">
+                  {chapterNodes.length === 0 ? (
+                    <div className="px-3 py-2 text-xs text-[#7B6E87]">No scenes in chapter</div>
+                  ) : (
+                    chapterNodes.map((node) => {
+                      const isSel = activeNode?.id === node.id;
+                      const wc = countWords(node.content);
+                      return (
+                        <div
+                          key={node.id}
+                          className={`group flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition-colors cursor-pointer ${
+                            isSel
+                              ? 'bg-[#3B204A] text-[#F3ECE1] border border-[#6E3B6E]'
+                              : 'text-[#B8AEBF] hover:bg-[#1D162B] hover:text-[#F3ECE1]'
+                          }`}
+                          onClick={() => onSelectNodeId(node.id)}
+                        >
+                          <div className="min-w-0 flex items-center gap-2">
+                            <ChevronRight className={`w-3 h-3 shrink-0 ${isSel ? 'text-[#E88A9E]' : 'text-[#6E5F7D]'}`} />
+                            <span className="truncate font-medium">{node.title}</span>
+                          </div>
+                          <span className="font-mono-tabular text-[11px] text-[#9E92A8] shrink-0">
+                            {wc}w
+                          </span>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </aside>
+
+      <section className="lg:col-span-6 flex flex-col bg-[#0E0B14] min-h-0">
+        {activeNode ? (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2C233E] bg-[#14101D] px-5 py-2.5">
+              <div className="flex flex-wrap items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => applyFormat('bold')}
+                  className="rounded p-1.5 text-[#D6C9DF] hover:bg-[#241C34] hover:text-white cursor-pointer"
+                  title="Bold"
+                >
+                  <Bold className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyFormat('italic')}
+                  className="rounded p-1.5 text-[#D6C9DF] hover:bg-[#241C34] hover:text-white cursor-pointer"
+                  title="Italic"
+                >
+                  <Italic className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyFormat('formatBlock', '<h3>')}
+                  className="rounded p-1.5 text-[#D6C9DF] hover:bg-[#241C34] hover:text-white cursor-pointer"
+                  title="Scene Subheading"
+                >
+                  <Type className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyFormat('insertHorizontalRule')}
+                  className="rounded p-1.5 text-[#D6C9DF] hover:bg-[#241C34] hover:text-white cursor-pointer"
+                  title="Scene Break"
+                >
+                  <Minus className="w-4 h-4" />
+                </button>
+
+                <div className="h-4 w-px bg-[#2C233E] mx-1" />
+
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setDialoguePromptOpen((v) => !v)}
+                    className="inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium text-[#D6C9DF] hover:bg-[#241C34] hover:text-white cursor-pointer"
+                  >
+                    <MessageSquareQuote className="w-3.5 h-3.5 text-[#E07A91]" />
+                    Dialogue
+                  </button>
+                  {dialoguePromptOpen && (
+                    <div className="absolute left-0 top-full mt-1 z-30 w-64 rounded-lg border border-[#3B2E52] bg-[#161120] p-3 shadow-xl space-y-2">
+                      <label className="block text-xs text-[#B8AEBF]">
+                        Speaker Name (optional)
+                      </label>
+                      <input
