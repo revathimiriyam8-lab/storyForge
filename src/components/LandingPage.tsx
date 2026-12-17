@@ -365,3 +365,125 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, onEnterDem
             {/* Interactive Scene Reader */}
             <div className="lg:col-span-6 rounded-xl border border-[#2C233E] bg-[#161120] p-7 flex flex-col justify-between">
               <div>
+                <div className="flex items-center justify-between text-xs text-[#E07A91] mb-3">
+                  <span>{activeNode.isEnding ? activeNode.endingKind : activeNode.label}</span>
+                  <span className="text-[#9E92A8]">Interactive Reader Preview</span>
+                </div>
+                <h3 className="font-display text-2xl font-semibold text-[#F3ECE1] mb-4">
+                  {activeNode.title}
+                </h3>
+                <p className="text-base text-[#DDD4E4] leading-relaxed mb-8">
+                  {activeNode.prose}
+                </p>
+              </div>
+
+              {activeNode.choices.length > 0 ? (
+                <div className="space-y-3">
+                  <p className="text-xs font-medium text-[#A89BB5]">Choose your next action</p>
+                  {activeNode.choices.map((c) => (
+                    <button
+                      key={c.nextId}
+                      type="button"
+                      onClick={() => handleDemoChoice(c.nextId)}
+                      className="w-full flex items-center justify-between gap-4 rounded-lg border border-[#3B2E52] bg-[#1E172C] px-4 py-3 text-left text-sm font-medium text-[#F3ECE1] hover:border-[#D65A76] hover:bg-[#291E3C] transition-colors cursor-pointer"
+                    >
+                      <span>{c.label}</span>
+                      <ArrowRight className="w-4 h-4 text-[#E07A91] shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-lg border border-[#3B2E52] bg-[#1E172C] p-5 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-semibold text-[#F3ECE1]">Path Complete</p>
+                    <p className="text-xs text-[#B8AEBF] mt-0.5">
+                      Replay to discover the other two endings.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={resetDemo}
+                    className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white hover:bg-[#D65A76] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Play Again
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Storytelling Features - Asymmetric Editorial Bento */}
+      <section id="features" className="mx-auto max-w-[1200px] px-6 py-20">
+        <div className="max-w-2xl mb-12">
+          <p className="text-sm font-medium text-[#E07A91] mb-2">Studio Capabilities</p>
+          <h2 className="font-display text-3xl font-semibold text-[#F3ECE1] tracking-tight">
+            Built for authors who treat interactive fiction as literature
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="md:col-span-2 rounded-xl border border-[#2C233E] bg-[#161120] p-7">
+            <div className="flex items-center gap-3 text-xs font-medium text-[#E07A91] mb-3">
+              <GitBranch className="w-4 h-4" />
+              <span>01. Real Branching Engine & Graph Validation</span>
+            </div>
+            <h3 className="font-display text-2xl font-semibold text-[#F3ECE1] mb-3">
+              Visual node mapping that verifies every path
+            </h3>
+            <p className="text-sm text-[#C4BACD] leading-relaxed mb-6 max-w-xl">
+              Connect Start, Scene, Choice, Condition, and Ending nodes with drag-and-drop handles. StoryForge runs live reachability checks from your opening scene to catch dead ends, orphan branches, and broken variable rules before readers ever encounter them.
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-5 border-t border-[#261E37] text-xs text-[#B8AEBF]">
+              <div>Undo & Redo history stack</div>
+              <div>State variables & effects</div>
+              <div>Unreachable node warnings</div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#2C233E] bg-[#161120] p-7">
+            <div className="flex items-center gap-3 text-xs font-medium text-[#E07A91] mb-3">
+              <BookOpen className="w-4 h-4" />
+              <span>02. Rich Manuscript Editor</span>
+            </div>
+            <h3 className="font-display text-xl font-semibold text-[#F3ECE1] mb-3">
+              Chapters, dialogue & revisions
+            </h3>
+            <p className="text-sm text-[#C4BACD] leading-relaxed">
+              Format prose and dialogue blocks, tag linked characters inline, inspect revision snapshots, and track live word counts and reading-time estimates with automatic IndexedDB saving.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[#2C233E] bg-[#161120] p-7">
+            <div className="flex items-center gap-3 text-xs font-medium text-[#E07A91] mb-3">
+              <Globe className="w-4 h-4" />
+              <span>03. Story Player & Reader Mode</span>
+            </div>
+            <h3 className="font-display text-xl font-semibold text-[#F3ECE1] mb-3">
+              Playtest with live variable tracking
+            </h3>
+            <p className="text-sm text-[#C4BACD] leading-relaxed">
+              Experience your narrative from Start to Ending in dark Midnight or warm Cream paper mode, watch conditions evaluate in real time, and track every ending you unlock.
+            </p>
+          </div>
+
+          <div className="md:col-span-2 rounded-xl border border-[#2C233E] bg-[#161120] p-7">
+            <div className="flex items-center gap-3 text-xs font-medium text-[#E07A91] mb-3">
+              <CheckCircle2 className="w-4 h-4" />
+              <span>04. Portable Ownership & Backups</span>
+            </div>
+            <h3 className="font-display text-2xl font-semibold text-[#F3ECE1] mb-3">
+              JSON exports, chapter files & printable manuscripts
+            </h3>
+            <p className="text-sm text-[#C4BACD] leading-relaxed max-w-xl">
+              Your work never locks inside a proprietary cloud. Export complete stories as JSON, download individual chapters in Markdown or plain text, duplicate drafts, print clean book-style manuscripts, and restore full studio backups locally.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* World-Building Preview */}
+      <section id="worldbuilding" className="border-t border-[#2C233E] bg-[#130F1C] py-20">
+        <div className="mx-auto max-w-[1200px] px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-5">
