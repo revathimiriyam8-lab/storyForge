@@ -337,3 +337,116 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   onClick={() => handleDeleteActiveFolder(folderFilter)}
                   className="rounded-lg border border-[#6E2D40] bg-[#28141E] p-1.5 text-[#F5C2CE] hover:bg-[#3A1C2A] cursor-pointer"
                   title="Delete selected folder"
+                  aria-label="Delete selected folder"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setAddingFolder((v) => !v);
+                  setFolderError('');
+                }}
+                className="rounded-lg border border-[#352A4B] bg-[#161120] p-1.5 text-[#B8AEBF] hover:text-[#F3ECE1] hover:border-[#D65A76] cursor-pointer"
+                title="Create Story Folder"
+              >
+                <FolderPlus className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#9E92A8] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search titles, genres..."
+                className="w-60 rounded-lg border border-[#352A4B] bg-[#161120] pl-9 pr-3 py-1.5 text-xs text-[#F3ECE1] placeholder-[#7B6E87] focus:border-[#D65A76] focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        {addingFolder && (
+          <form onSubmit={handleCreateFolder} noValidate className="space-y-2 rounded-lg border border-[#352A4B] bg-[#161120] p-3 max-w-md">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={folderNameInput}
+                onChange={(e) => {
+                  setFolderNameInput(e.target.value);
+                  setFolderError('');
+                }}
+                placeholder="New folder name (e.g. Autumn Anthology)"
+                className="flex-1 rounded-md border border-[#352A4B] bg-[#0E0B14] px-3 py-1.5 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="rounded-md bg-[#C94A67] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#D65A76] cursor-pointer"
+              >
+                Add Folder
+              </button>
+            </div>
+            {folderError && <p className="text-[11px] text-[#FCA5A5]">{folderError}</p>}
+          </form>
+        )}
+
+        {filteredStories.length === 0 ? (
+          <div className="rounded-xl border border-[#2C233E] bg-[#161120] p-12 text-center">
+            <p className="font-display text-xl text-[#F3ECE1] mb-2">No matching stories found</p>
+            <p className="text-xs text-[#A89BB5] mb-5">
+              Adjust your search or folder filter, or start a fresh story manuscript.
+            </p>
+            <button
+              type="button"
+              onClick={() => setNewModalOpen(true)}
+              className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white hover:bg-[#D65A76] cursor-pointer"
+            >
+              Create New Story
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredStories.map((story) => {
+              const stats = computeStoryStats(story);
+              const folderName = folders.find((f) => f.id === story.folderId)?.name;
+              return (
+                <article
+                  key={story.id}
+                  className="rounded-xl border border-[#2C233E] bg-[#161120] overflow-hidden flex flex-col justify-between"
+                >
+                  <div>
+                    {story.coverImage ? (
+                      <div className="aspect-[16/9] w-full overflow-hidden bg-[#1E172C]">
+                        <img
+                          src={story.coverImage}
+                          alt={story.title}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="aspect-[16/9] w-full bg-gradient-to-br from-[#2C1B3D] via-[#1B1426] to-[#361A28] p-5 flex items-end border-b border-[#2C233E]">
+                        <span className="font-display text-lg font-semibold text-[#F3ECE1]">
+                          {story.title}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="p-5">
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <div className="text-xs text-[#A89BB5] truncate">
+                          {story.genre} · {story.status === 'completed' ? 'Completed' : 'Draft'}
+                          {folderName ? ` · ${folderName}` : ''}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateStory({ ...story, isFavorite: !story.isFavorite })
+                          }
+                          className="p-1 text-[#A89BB5] hover:text-[#E88A9E] cursor-pointer"
+                          aria-label={story.isFavorite ? 'Remove favorite' : 'Mark favorite'}
+                        >
+                          <Star
+                            className={`w-4 h-4 ${
