@@ -1,20 +1,115 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# StoryForge — Interactive Story Creation Studio
 
-# Run and deploy your AI Studio app
+StoryForge is an interactive storytelling and branching narrative creation platform designed for writers, game designers, and creative storytellers.
 
-This contains everything you need to run your app locally.
+It provides a complete writing workspace with chapter management, character development, visual story branching, world-building tools, and an interactive story player.
 
-View your app in AI Studio: https://ai.studio/apps/7b3d66dd-1647-4842-871c-87f279a04e87
+## Features
 
-## Run Locally
+### Story Dashboard
+- Recent stories
+- Create new stories
+- Story templates
+- Draft and completed stories
+- Story folders
+- Favorites
+- Character library
+- World-building projects
 
-**Prerequisites:**  Node.js
+### Story Editor
+- Rich text writing environment
+- Chapter management
+- Scene organization
+- Dialogue formatting
+- Character references
+- Scene descriptions
+- Story notes
+- Word count
+- Reading-time estimates
+- Autosave
+- Revision history
 
+### Branching Narrative Engine
+- Visual node-based story editor
+- Start and ending nodes
+- Scene nodes
+- Decision and choice nodes
+- Conditional branches
+- Multiple story endings
+- Node connections
+- Drag-and-drop editing
+- Branch validation
+- Unreachable node detection
+- Undo and redo
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+### World-Building Studio
+- Character profiles
+- Character relationships
+- Location management
+- World history
+- Story timelines
+- Factions and organizations
+- Objects and artifacts
+- Story glossary
+- Character development notes
+
+### Interactive Story Player
+- Read stories in interactive mode
+- Make decisions and choices
+- Navigate different story paths
+- Experience multiple endings
+- Restart stories
+- Track completed paths
+- Reader preview
+
+### Export and Project Management
+- JSON import and export
+- Chapter export
+- Printable story documents
+- Story duplication
+- Project backups
+- Version restoration
+
+## Authentication
+- User registration and login
+- Protected story workspace
+- Local session management
+- Logout functionality
+- User profile settings
+
+Local authentication is designed for demonstration and portfolio use, not production-grade security.
+
+## Technology Stack
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Flow
+- IndexedDB
+- LocalStorage
+
+## Storage
+Stories, chapters, characters, narrative branches, and world-building information are stored locally in browser storage.
+
+## Installation
+
+```bash
+git clone <repository-url>
+cd storyforge
+npm install
+npm run dev
+```
+
+## Build
+
+```bash
+npm run build
+```
+
+## Project Goal
+
+To create a complete interactive storytelling environment that combines creative writing, visual narrative planning, world-building, and branching story experiences.
+
+## License
+
+This project is developed for educational and portfolio purposes.
