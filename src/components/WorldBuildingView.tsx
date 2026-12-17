@@ -929,3 +929,158 @@ export const WorldBuildingView: React.FC<WorldBuildingViewProps> = ({
               value={artName}
               onChange={(e) => setArtName(e.target.value)}
               placeholder="Object or artifact name..."
+              className="w-56 rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+            />
+            <input
+              type="text"
+              value={artOrigin}
+              onChange={(e) => setArtOrigin(e.target.value)}
+              placeholder="Origin / Maker..."
+              className="flex-1 min-w-[200px] rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+            />
+            <button
+              type="submit"
+              className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+            >
+              Add Artifact
+            </button>
+          </form>
+
+          {world.artifacts.length === 0 ? (
+            <div className="rounded-xl border border-[#2C233E] bg-[#161120] p-8 text-center text-xs text-[#9E92A8]">
+              No objects or artifacts cataloged yet. Add key narrative items above.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {world.artifacts.map((art) => (
+                <div key={art.id} className="rounded-xl border border-[#2C233E] bg-[#161120] p-5 space-y-3">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="font-display text-lg font-semibold text-[#F3ECE1]">{art.name}</h3>
+                      <p className="text-xs text-[#E07A91]">{art.origin}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateWorld({ artifacts: world.artifacts.filter((x) => x.id !== art.id) })
+                      }
+                      className="text-[#9E92A8] hover:text-[#FCA5A5] cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={art.currentHolder}
+                    onChange={(e) =>
+                      updateWorld({
+                        artifacts: world.artifacts.map((x) =>
+                          x.id === art.id ? { ...x, currentHolder: e.target.value } : x
+                        ),
+                      })
+                    }
+                    placeholder="Current holder..."
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-1.5 text-xs text-[#F3ECE1]"
+                  />
+                  <textarea
+                    rows={2}
+                    value={art.properties}
+                    onChange={(e) =>
+                      updateWorld({
+                        artifacts: world.artifacts.map((x) =>
+                          x.id === art.id ? { ...x, properties: e.target.value } : x
+                        ),
+                      })
+                    }
+                    placeholder="Properties & story significance..."
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: GLOSSARY */}
+      {tab === 'glossary' && (
+        <div className="space-y-6">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!glTerm.trim() || !glDef.trim()) return;
+              const entry: GlossaryTerm = {
+                id: `gl_${Date.now()}`,
+                term: glTerm.trim(),
+                category: glCategory.trim() || 'General',
+                definition: glDef.trim(),
+              };
+              updateWorld({ glossary: [...world.glossary, entry] });
+              setGlTerm('');
+              setGlDef('');
+            }}
+            className="grid grid-cols-1 sm:grid-cols-4 gap-3 rounded-xl border border-[#2C233E] bg-[#161120] p-4"
+          >
+            <input
+              type="text"
+              required
+              value={glTerm}
+              onChange={(e) => setGlTerm(e.target.value)}
+              placeholder="Term..."
+              className="rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+            />
+            <input
+              type="text"
+              value={glCategory}
+              onChange={(e) => setGlCategory(e.target.value)}
+              placeholder="Category..."
+              className="rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+            />
+            <input
+              type="text"
+              required
+              value={glDef}
+              onChange={(e) => setGlDef(e.target.value)}
+              placeholder="Definition..."
+              className="rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+            />
+            <button
+              type="submit"
+              className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+            >
+              Add Term
+            </button>
+          </form>
+
+          {world.glossary.length === 0 ? (
+            <div className="rounded-xl border border-[#2C233E] bg-[#161120] p-8 text-center text-xs text-[#9E92A8]">
+              No glossary entries yet. Add world terminology and definitions above.
+            </div>
+          ) : (
+            <div className="divide-y divide-[#2C233E] rounded-xl border border-[#2C233E] bg-[#161120]">
+              {world.glossary.map((g) => (
+                <div key={g.id} className="p-4 flex items-start justify-between gap-4">
+                  <div>
+                    <div className="text-sm font-semibold text-[#F3ECE1]">
+                      {g.term} <span className="text-xs font-normal text-[#E07A91]">· {g.category}</span>
+                    </div>
+                    <p className="text-xs text-[#B8AEBF] mt-1">{g.definition}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateWorld({ glossary: world.glossary.filter((x) => x.id !== g.id) })
+                    }
+                    className="text-[#9E92A8] hover:text-[#FCA5A5] cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
