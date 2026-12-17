@@ -500,3 +500,128 @@ export const StoryEditorView: React.FC<StoryEditorViewProps> = ({
                         Speaker Name (optional)
                       </label>
                       <input
+                        type="text"
+                        value={dialogueSpeaker}
+                        onChange={(e) => setDialogueSpeaker(e.target.value)}
+                        placeholder="e.g. Seraphina"
+                        className="w-full rounded border border-[#352A4B] bg-[#0E0B14] px-2.5 py-1.5 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setDialoguePromptOpen(false)}
+                          className="text-xs text-[#9E92A8] cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => insertDialogueBlock(dialogueSpeaker)}
+                          className="rounded bg-[#C94A67] px-2.5 py-1 text-xs font-semibold text-white cursor-pointer"
+                        >
+                          Insert Block
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowCharacterMenu((v) => !v)}
+                    className="inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium text-[#D6C9DF] hover:bg-[#241C34] hover:text-white cursor-pointer"
+                  >
+                    <UserPlus className="w-3.5 h-3.5 text-[#E07A91]" />
+                    Character Ref
+                  </button>
+                  {showCharacterMenu && (
+                    <div className="absolute left-0 top-full mt-1 z-30 w-56 rounded-lg border border-[#3B2E52] bg-[#161120] py-1.5 shadow-xl">
+                      {!world || world.characters.length === 0 ? (
+                        <div className="px-3 py-2 text-xs text-[#9E92A8]">
+                          No characters in linked world.
+                        </div>
+                      ) : (
+                        world.characters.map((ch) => (
+                          <button
+                            key={ch.id}
+                            type="button"
+                            onClick={() => insertCharacterReference(ch.id, ch.name)}
+                            className="w-full px-3 py-1.5 text-left text-xs text-[#F3ECE1] hover:bg-[#281F3A] cursor-pointer"
+                          >
+                            @{ch.name} <span className="text-[#9E92A8]">· {ch.role}</span>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="text-xs text-[#9E92A8] font-mono-tabular">
+                {activeWordCount} words · {activeReadMinutes} min scene
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-8 py-8">
+              <div className="mx-auto max-w-[68ch] space-y-5">
+                <div>
+                  <input
+                    type="text"
+                    value={story.title}
+                    onChange={(e) => onUpdateStory({ ...story, title: e.target.value })}
+                    className="w-full bg-transparent text-xs font-medium text-[#E07A91] focus:outline-none mb-1"
+                    aria-label="Story title"
+                  />
+                  <input
+                    type="text"
+                    value={activeNode.title}
+                    onChange={(e) => updateActiveNode({ title: e.target.value })}
+                    className="w-full bg-transparent font-display text-3xl font-semibold text-[#F3ECE1] focus:outline-none"
+                    aria-label="Scene title"
+                    placeholder="Scene Title"
+                  />
+                </div>
+
+                <div
+                  ref={editorRef}
+                  contentEditable
+                  suppressContentEditableWarning
+                  onInput={handleEditorInput}
+                  className="story-prose min-h-[380px] text-base text-[#EAE2D6] focus:outline-none"
+                  aria-label="Scene prose editor"
+                />
+              </div>
+            </div>
+
+            <div className="border-t border-[#2C233E] bg-[#130F1C] px-5 py-2.5 flex items-center justify-between text-xs text-[#9E92A8]">
+              <span className="font-mono-tabular">
+                Full Story: {stats.totalWords} words · Est. {stats.readingTimeMinutes} min read
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5" />
+                Autosave active
+              </span>
+            </div>
+          </>
+        ) : (
+          <div className="flex-1 flex items-center justify-center text-sm text-[#9E92A8]">
+            Select or create a scene to start writing.
+          </div>
+        )}
+      </section>
+
+      <aside className="lg:col-span-3 border-t lg:border-t-0 lg:border-l border-[#2C233E] bg-[#130F1C] flex flex-col min-h-0">
+        <div className="grid grid-cols-3 border-b border-[#2C233E] bg-[#161120] p-1 gap-1">
+          {(
+            [
+              { id: 'details', label: 'Details' },
+              { id: 'notes', label: 'Notes' },
+              { id: 'revisions', label: 'Revisions' },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setInspectorTab(t.id)}
+              className={`rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
