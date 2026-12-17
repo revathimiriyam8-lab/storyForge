@@ -224,3 +224,116 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           className="inline-flex items-center gap-2 self-start rounded-lg bg-[#C94A67] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#D65A76] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
+          New Story
+        </button>
+      </div>
+
+      {recentStories.length > 0 && (
+        <section>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-sm font-semibold text-[#E07A91]">Recently Edited</h2>
+            <span className="text-xs text-[#9E92A8] font-mono-tabular">
+              {stories.length} {stories.length === 1 ? 'Story' : 'Stories'} Total
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {recentStories.map((story) => {
+              const stats = computeStoryStats(story);
+              return (
+                <div
+                  key={`recent-${story.id}`}
+                  className="rounded-xl border border-[#2C233E] bg-[#161120] p-5 flex flex-col justify-between hover:border-[#5A3B6E] transition-colors"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-xs text-[#A89BB5] mb-2">
+                      <span>{story.genre} · {story.status === 'completed' ? 'Completed' : 'Draft'}</span>
+                      <span className="font-mono-tabular">{stats.totalWords} words</span>
+                    </div>
+                    <h3 className="font-display text-lg font-semibold text-[#F3ECE1] mb-1.5">
+                      {story.title}
+                    </h3>
+                    <p className="text-xs text-[#B8AEBF] line-clamp-2 mb-4">
+                      {story.logline}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 pt-3 border-t border-[#261E37]">
+                    <button
+                      type="button"
+                      onClick={() => onOpenStory(story.id, 'editor')}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-[#241C34] px-3 py-1.5 text-xs font-medium text-[#F3ECE1] hover:bg-[#33264A] transition-colors cursor-pointer"
+                    >
+                      <BookOpen className="w-3.5 h-3.5" />
+                      Write
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenStory(story.id, 'canvas')}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-[#241C34] px-3 py-1.5 text-xs font-medium text-[#F3ECE1] hover:bg-[#33264A] transition-colors cursor-pointer"
+                    >
+                      <GitBranch className="w-3.5 h-3.5" />
+                      Nodes
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenStory(story.id, 'player')}
+                      className="inline-flex items-center justify-center rounded-md bg-[#C94A67]/20 border border-[#D65A76]/40 px-3 py-1.5 text-xs font-medium text-[#F3ECE1] hover:bg-[#C94A67] transition-colors cursor-pointer"
+                      aria-label={`Play ${story.title}`}
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <section className="space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#2C233E]">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#161120] p-1 border border-[#2C233E]">
+            {(
+              [
+                { id: 'all', label: 'All Stories' },
+                { id: 'draft', label: 'Drafts' },
+                { id: 'completed', label: 'Completed' },
+                { id: 'favorites', label: 'Favorites' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  statusFilter === tab.id
+                    ? 'bg-[#3B204A] text-[#F3ECE1]'
+                    : 'text-[#A89BB5] hover:text-[#F3ECE1]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              <Folder className="w-4 h-4 text-[#9E92A8]" />
+              <select
+                aria-label="Filter by folder"
+                value={folderFilter}
+                onChange={(e) => setFolderFilter(e.target.value)}
+                className="rounded-lg border border-[#352A4B] bg-[#161120] px-3 py-1.5 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+              >
+                <option value="all">All Folders</option>
+                {folders.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
+              {folderFilter !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => handleDeleteActiveFolder(folderFilter)}
+                  className="rounded-lg border border-[#6E2D40] bg-[#28141E] p-1.5 text-[#F5C2CE] hover:bg-[#3A1C2A] cursor-pointer"
+                  title="Delete selected folder"
