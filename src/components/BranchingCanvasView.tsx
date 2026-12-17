@@ -631,3 +631,214 @@ const CanvasInner: React.FC<BranchingCanvasViewProps> = ({
             <button
               type="button"
               onClick={() => fitView({ padding: 0.2 })}
+              className="rounded-md border border-[#352A4B] bg-[#1C1529] px-2.5 py-1.5 text-xs text-[#B8AEBF] hover:text-[#F3ECE1] cursor-pointer"
+            >
+              Fit View
+            </button>
+          </div>
+        </div>
+
+        {/* Graph Summary Banner */}
+        <div className="flex items-center justify-between gap-4 border-b border-[#241C34] bg-[#110D19] px-4 py-1.5 text-xs">
+          <div className="flex items-center gap-2">
+            {validation.isValid ? (
+              <span className="inline-flex items-center gap-1.5 text-[#6EE7B7]">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                All branches valid · {validation.reachableEndingIds.length}/{validation.endingNodeIds.length} endings reachable
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setRightTab('validation')}
+                className="inline-flex items-center gap-1.5 text-[#FBBF24] hover:underline cursor-pointer"
+              >
+                <AlertTriangle className="w-3.5 h-3.5" />
+                {validation.issues.length} graph {validation.issues.length === 1 ? 'issue' : 'issues'} detected — review validation
+              </button>
+            )}
+          </div>
+          <span className="text-[#9E92A8] font-mono-tabular">
+            Est. {validation.totalPathsEstimate} complete paths{validation.hasCycle ? ' · Loop present' : ''}
+          </span>
+        </div>
+
+        <div className="flex-1 min-h-0">
+          <ReactFlow
+            nodes={flowNodes}
+            edges={flowEdges}
+            nodeTypes={nodeTypes}
+            onNodeClick={(_e, node) => {
+              onSelectNodeId(node.id);
+              setRightTab('inspector');
+            }}
+            onEdgeClick={handleEdgeClick}
+            onEdgesDelete={handleEdgesDelete}
+            onNodeDragStop={handleNodeDragStop}
+            onConnect={handleConnect}
+            fitView
+            fitViewOptions={{ padding: 0.25 }}
+            proOptions={{ hideAttribution: true }}
+          >
+            <Background variant={BackgroundVariant.Dots} gap={22} size={1} color="#2D2440" />
+            <Controls />
+            <MiniMap
+              nodeColor={(n) => {
+                const d = n.data as FlowNodeData | undefined;
+                if (d?.isUnreachable) return '#D97706';
+                if (d?.storyNode.type === 'start') return '#8D4B7D';
+                if (d?.storyNode.type === 'ending') return '#C94A67';
+                return '#3B2E52';
+              }}
+              maskColor="rgba(14, 11, 20, 0.72)"
+            />
+          </ReactFlow>
+        </div>
+      </div>
+
+      {/* Right Panel: Inspector, Validation & Story Variables */}
+      <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[#2C233E] bg-[#130F1C] flex flex-col min-h-0">
+        <div className="grid grid-cols-3 border-b border-[#2C233E] bg-[#161120] p-1 gap-1">
+          <button
+            type="button"
+            onClick={() => setRightTab('inspector')}
+            className={`rounded-md py-1.5 text-xs font-medium cursor-pointer ${
+              rightTab === 'inspector' ? 'bg-[#3B204A] text-[#F3ECE1]' : 'text-[#A89BB5] hover:text-[#F3ECE1]'
+            }`}
+          >
+            Node Setup
+          </button>
+          <button
+            type="button"
+            onClick={() => setRightTab('validation')}
+            className={`rounded-md py-1.5 text-xs font-medium cursor-pointer ${
+              rightTab === 'validation' ? 'bg-[#3B204A] text-[#F3ECE1]' : 'text-[#A89BB5] hover:text-[#F3ECE1]'
+            }`}
+          >
+            Validation ({validation.issues.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setRightTab('variables')}
+            className={`rounded-md py-1.5 text-xs font-medium cursor-pointer ${
+              rightTab === 'variables' ? 'bg-[#3B204A] text-[#F3ECE1]' : 'text-[#A89BB5] hover:text-[#F3ECE1]'
+            }`}
+          >
+            Variables ({story.variables.length})
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+          {rightTab === 'inspector' && (
+            activeNode ? (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#E07A91]">
+                    Selected {NODE_TYPE_LABELS[activeNode.type]} Node
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onOpenInEditor(activeNode.id)}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#352A4B] bg-[#1C1529] px-2.5 py-1 text-xs font-medium text-[#F3ECE1] hover:border-[#D65A76] cursor-pointer"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    Edit Prose
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-[#B8AEBF] mb-1">Node Title</label>
+                    <input
+                      type="text"
+                      value={activeNode.title}
+                      onChange={(e) => updateActiveNode({ title: e.target.value })}
+                      className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-1.5 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-[#B8AEBF] mb-1">Node Type</label>
+                    <select
+                      value={activeNode.type}
+                      onChange={(e) => {
+                        const nextType = e.target.value as StoryNodeType;
+                        updateActiveNode({
+                          type: nextType,
+                          conditionRule:
+                            nextType === 'condition' && !activeNode.conditionRule
+                              ? {
+                                  variable: story.variables[0]?.name || '',
+                                  operator: 'eq',
+                                  value: true,
+                                  trueTargetId: '',
+                                  falseTargetId: '',
+                                }
+                              : activeNode.conditionRule,
+                          endingTone: nextType === 'ending' ? activeNode.endingTone || 'mystery' : activeNode.endingTone,
+                        });
+                      }}
+                      className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-1.5 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                    >
+                      <option value="start">Start</option>
+                      <option value="scene">Scene</option>
+                      <option value="choice">Choice / Decision</option>
+                      <option value="condition">Condition Gate</option>
+                      <option value="ending">Ending</option>
+                    </select>
+                  </div>
+                </div>
+
+                {activeNode.type === 'ending' && (
+                  <div>
+                    <label className="block text-xs text-[#B8AEBF] mb-1">Ending Classification</label>
+                    <select
+                      value={activeNode.endingTone || 'mystery'}
+                      onChange={(e) => updateActiveNode({ endingTone: e.target.value as EndingTone })}
+                      className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-1.5 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                    >
+                      <option value="triumph">Triumph</option>
+                      <option value="bittersweet">Bittersweet</option>
+                      <option value="mystery">Mystery</option>
+                      <option value="tragedy">Tragedy</option>
+                    </select>
+                  </div>
+                )}
+
+                {activeNode.type === 'condition' && (
+                  <div className="rounded-lg border border-[#2C233E] bg-[#0E0B14] p-4 space-y-3">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#E07A91]">
+                      <GitBranch className="w-3.5 h-3.5" />
+                      Conditional Branch Rule
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <label className="block text-[11px] text-[#9E92A8] mb-1">Variable</label>
+                        <select
+                          value={activeNode.conditionRule?.variable || ''}
+                          onChange={(e) =>
+                            updateActiveNode({
+                              conditionRule: {
+                                ...(activeNode.conditionRule || {
+                                  operator: 'eq',
+                                  value: true,
+                                  trueTargetId: '',
+                                  falseTargetId: '',
+                                }),
+                                variable: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full rounded border border-[#352A4B] bg-[#161120] px-2 py-1.5 text-xs text-[#F3ECE1]"
+                        >
+                          <option value="">Select...</option>
+                          {story.variables.map((v) => (
+                            <option key={v.id} value={v.name}>
+                              {v.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-[#9E92A8] mb-1">Operator</label>
+                        <select
+                          value={activeNode.conditionRule?.operator || 'eq'}
