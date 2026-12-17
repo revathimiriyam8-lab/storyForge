@@ -450,3 +450,116 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         >
                           <Star
                             className={`w-4 h-4 ${
+                              story.isFavorite ? 'fill-[#E07A91] text-[#E07A91]' : ''
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      <h3 className="font-display text-xl font-semibold text-[#F3ECE1] mb-1.5">
+                        {story.title}
+                      </h3>
+                      <p className="text-xs text-[#B8AEBF] leading-relaxed line-clamp-2 mb-4">
+                        {story.logline}
+                      </p>
+
+                      <div className="text-xs text-[#9E92A8] font-mono-tabular">
+                        {stats.totalWords} words · {stats.readingTimeMinutes} min read · {stats.nodeCount} nodes · {story.completedEndingIds.length}/{stats.endingCount} endings played
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="px-5 pb-5 pt-3 border-t border-[#261E37] space-y-2.5">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onOpenStory(story.id, 'editor')}
+                        className="flex-1 rounded-lg bg-[#241C34] px-3 py-2 text-xs font-medium text-[#F3ECE1] hover:bg-[#35294B] cursor-pointer"
+                      >
+                        Editor
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenStory(story.id, 'canvas')}
+                        className="flex-1 rounded-lg bg-[#241C34] px-3 py-2 text-xs font-medium text-[#F3ECE1] hover:bg-[#35294B] cursor-pointer"
+                      >
+                        Branch Map
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenStory(story.id, 'player')}
+                        className="flex-1 rounded-lg bg-[#C94A67] px-3 py-2 text-xs font-semibold text-white hover:bg-[#D65A76] cursor-pointer"
+                      >
+                        Play
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <select
+                        aria-label={`Folder for ${story.title}`}
+                        value={story.folderId || ''}
+                        onChange={(e) =>
+                          onUpdateStory({
+                            ...story,
+                            folderId: e.target.value || undefined,
+                          })
+                        }
+                        className="rounded border border-[#2F2544] bg-[#0E0B14] px-2 py-1 text-xs text-[#B8AEBF] focus:outline-none"
+                      >
+                        <option value="">No Folder</option>
+                        {folders.map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.name}
+                          </option>
+                        ))}
+                      </select>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onDuplicateStory(story)}
+                          className="rounded p-1.5 text-[#A89BB5] hover:bg-[#241C34] hover:text-[#F3ECE1] cursor-pointer"
+                          title="Duplicate story"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                        {confirmDeleteStoryId === story.id ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onDeleteStory(story.id);
+                                setConfirmDeleteStoryId(null);
+                              }}
+                              className="rounded bg-[#C94A67] px-2 py-1 text-[11px] font-semibold text-white cursor-pointer"
+                            >
+                              Delete
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteStoryId(null)}
+                              className="rounded border border-[#352A4B] px-2 py-1 text-[11px] text-[#B8AEBF] cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteStoryId(story.id)}
+                            className="rounded p-1.5 text-[#A89BB5] hover:bg-[#331724] hover:text-[#F5C2CE] cursor-pointer"
+                            title="Delete story"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
