@@ -121,3 +121,125 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, onEnterDem
   const [demoTrust, setDemoTrust] = useState<number>(0);
   const [demoHasKey, setDemoHasKey] = useState<boolean>(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [previewTemplateId, setPreviewTemplateId] = useState<string | null>(null);
+
+  const activeNode = DEMO_NODES[demoNodeId];
+
+  const handleDemoChoice = (nextId: string) => {
+    const nextNode = DEMO_NODES[nextId];
+    if (!nextNode) return;
+    if (nextNode.trustDelta) setDemoTrust((t) => t + nextNode.trustDelta!);
+    if (nextNode.grantsKey) setDemoHasKey(true);
+    setDemoNodeId(nextId);
+    setDemoHistory((h) => [...h, nextId]);
+  };
+
+  const resetDemo = () => {
+    setDemoNodeId('start');
+    setDemoHistory(['start']);
+    setDemoTrust(0);
+    setDemoHasKey(false);
+  };
+
+  const previewTemplate = STORY_TEMPLATES.find((t) => t.id === previewTemplateId);
+
+  return (
+    <div className="min-h-screen bg-[#0E0B14] text-[#F3ECE1]">
+      {/* Strict 3-Zone Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-[#2C233E] bg-[#0E0B14]/92 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-6 py-4">
+          <a
+            href="#top"
+            className="font-display text-xl font-semibold tracking-tight text-[#F3ECE1] whitespace-nowrap shrink-0"
+          >
+            StoryForge
+          </a>
+
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#B8AEBF]">
+            <a
+              href="#demo"
+              className="hover:text-[#F3ECE1] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Interactive Demo
+            </a>
+            <a
+              href="#features"
+              className="hover:text-[#F3ECE1] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Capabilities
+            </a>
+            <a
+              href="#worldbuilding"
+              className="hover:text-[#F3ECE1] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              World-Building
+            </a>
+            <a
+              href="#templates"
+              className="hover:text-[#F3ECE1] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Templates
+            </a>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('login')}
+              className="hover:text-[#F3ECE1] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Log In
+            </button>
+          </nav>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenAuth('login')}
+              className="md:hidden text-xs font-medium text-[#D6C9DF] hover:text-[#F3ECE1] whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Log In
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('register')}
+              className="rounded-lg bg-[#C94A67] px-4 py-2 text-sm font-semibold text-white hover:bg-[#D65A76] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E16F89]"
+            >
+              Get Started
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Split */}
+      <section id="top" className="mx-auto max-w-[1200px] px-6 pt-14 pb-16 lg:pt-20 lg:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+          <div className="lg:col-span-6 flex flex-col justify-between py-2">
+            <div>
+              <p className="text-sm font-medium text-[#E07A91] mb-4">
+                Interactive Story Creation Studio
+              </p>
+              <h1
+                className="font-display font-semibold tracking-tight text-[#F3ECE1] leading-[1.08] mb-6 max-w-xl"
+                style={{ fontSize: 'clamp(2.5rem, 4.3vw, 3.85rem)', textWrap: 'balance' }}
+              >
+                Every Choice Creates a Story.
+              </h1>
+              <p className="text-base lg:text-lg text-[#C4BACD] leading-relaxed max-w-xl mb-8">
+                Write multi-chapter manuscripts, map conditional branching graphs on an interactive node canvas, organize living world-building bibles, and playtest every ending offline in your browser.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('register')}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#C94A67] px-6 py-3 text-sm font-semibold text-white hover:bg-[#D65A76] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Get Started
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onEnterDemo()}
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#3B2E52] bg-[#161120] px-5 py-3 text-sm font-medium text-[#F3ECE1] hover:border-[#D65A76]/60 hover:bg-[#1E172C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Open Instant Demo
+                </button>
+              </div>
