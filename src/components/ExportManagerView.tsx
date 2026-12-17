@@ -365,3 +365,125 @@ export const ExportManagerView: React.FC<ExportManagerViewProps> = ({
                             .MD
                           </button>
                           <button
+                            type="button"
+                            onClick={() => handleExportChapter(ch, 'txt')}
+                            className="rounded border border-[#352A4B] px-2 py-1 text-[11px] text-[#D6C9DF] hover:border-[#D65A76] cursor-pointer"
+                          >
+                            .TXT
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowPrintPreview((v) => !v)}
+                  className="text-xs font-medium text-[#E07A91] hover:underline cursor-pointer"
+                >
+                  {showPrintPreview ? 'Hide Printable Manuscript Preview' : 'Preview Printable Manuscript Below'}
+                </button>
+              </>
+            ) : (
+              <div className="rounded-lg border border-[#2A213C] bg-[#0E0B14] p-6 text-xs text-[#9E92A8]">
+                No active story selected. Import a StoryForge JSON file on the right or pick a story from the Story Library.
+              </div>
+            )}
+          </section>
+
+          {/* Import & Backups */}
+          <section className="lg:col-span-6 rounded-xl border border-[#2C233E] bg-[#161120] p-6 space-y-5">
+            <div>
+              <h2 className="font-display text-xl font-semibold text-[#F3ECE1]">
+                JSON Import, Archive Restore & Snapshots
+              </h2>
+              <p className="text-xs text-[#9E92A8] mt-1">
+                Import `.storyforge.json` files or full `storyforge-backup-v1` studio archives, or save IndexedDB snapshots.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={handleImportFile}
+                className="hidden"
+                id="story-json-import"
+              />
+              <label
+                htmlFor="story-json-import"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#3B2E52] bg-[#1E172C] px-4 py-2 text-xs font-medium text-[#F3ECE1] hover:border-[#D65A76] cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                Import Story / Archive JSON
+              </label>
+              <button
+                type="button"
+                onClick={handleDownloadFullBackup}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#3B2E52] bg-[#1E172C] px-4 py-2 text-xs font-medium text-[#F3ECE1] hover:border-[#D65A76] cursor-pointer"
+              >
+                <Archive className="w-3.5 h-3.5" />
+                Download Studio Archive
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                onCreateBackup(
+                  backupLabel.trim() || `Backup ${new Date().toLocaleTimeString()}`
+                );
+                setBackupLabel('');
+                setStatusMessage({
+                  text: 'Saved studio restore point to IndexedDB.',
+                  tone: 'success',
+                });
+              }}
+              className="pt-4 border-t border-[#261E37] flex gap-2"
+            >
+              <input
+                type="text"
+                value={backupLabel}
+                onChange={(e) => setBackupLabel(e.target.value)}
+                placeholder="Snapshot label (e.g. Before Act II rewrite)"
+                className="flex-1 rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+              />
+              <button
+                type="submit"
+                className="rounded-lg bg-[#3B204A] border border-[#6E3B6E] px-3.5 py-2 text-xs font-semibold text-[#F3ECE1] hover:bg-[#4E2A62] cursor-pointer"
+              >
+                Save Snapshot
+              </button>
+            </form>
+
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {backups.length === 0 ? (
+                <p className="text-xs text-[#9E92A8]">No local restore snapshots created yet.</p>
+              ) : (
+                backups.map((b) => (
+                  <div
+                    key={b.id}
+                    className="rounded-lg border border-[#2A213C] bg-[#0E0B14] p-3 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#F3ECE1] truncate">{b.label}</div>
+                      <div className="text-[11px] text-[#9E92A8] font-mono-tabular">
+                        {new Date(b.createdAt).toLocaleString()} · {b.storyCount} stories · {b.worldCount} worlds
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {confirmRestoreBackupId === b.id ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onRestoreBackup(b);
+                              setConfirmRestoreBackupId(null);
+                              setStatusMessage({
+                                text: `Restored workspace from "${b.label}".`,
+                                tone: 'success',
+                              });
+                            }}
+                            className="rounded bg-[#C94A67] px-2.5 py-1 text-[11px] font-semibold text-white cursor-pointer"
