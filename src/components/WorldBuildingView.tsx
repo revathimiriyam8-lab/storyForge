@@ -774,3 +774,158 @@ export const WorldBuildingView: React.FC<WorldBuildingViewProps> = ({
                     type="text"
                     value={ev.significance}
                     onChange={(e) =>
+                      updateWorld({
+                        timeline: world.timeline.map((x) =>
+                          x.id === ev.id ? { ...x, significance: e.target.value } : x
+                        ),
+                      })
+                    }
+                    placeholder="Narrative consequence for your story..."
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-1.5 text-xs text-[#F3ECE1]"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: FACTIONS */}
+      {tab === 'factions' && (
+        <div className="space-y-6">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!facName.trim()) return;
+              const fac: Faction = {
+                id: `fac_${Date.now()}`,
+                name: facName.trim(),
+                ideology: facIdeology.trim(),
+                leadership: '',
+                territory: '',
+                alliesAndRivals: '',
+              };
+              updateWorld({ factions: [...world.factions, fac] });
+              setFacName('');
+              setFacIdeology('');
+            }}
+            className="flex flex-wrap gap-3 rounded-xl border border-[#2C233E] bg-[#161120] p-4"
+          >
+            <input
+              type="text"
+              required
+              value={facName}
+              onChange={(e) => setFacName(e.target.value)}
+              placeholder="Faction or guild name..."
+              className="w-56 rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+            />
+            <input
+              type="text"
+              value={facIdeology}
+              onChange={(e) => setFacIdeology(e.target.value)}
+              placeholder="Core ideology or mandate..."
+              className="flex-1 min-w-[200px] rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+            />
+            <button
+              type="submit"
+              className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+            >
+              Add Faction
+            </button>
+          </form>
+
+          {world.factions.length === 0 ? (
+            <div className="rounded-xl border border-[#2C233E] bg-[#161120] p-8 text-center text-xs text-[#9E92A8]">
+              No factions or organizations created yet. Add one above to track alliances and rivalries.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {world.factions.map((fac) => (
+                <div key={fac.id} className="rounded-xl border border-[#2C233E] bg-[#161120] p-5 space-y-3">
+                  <div className="flex items-start justify-between">
+                    <h3 className="font-display text-lg font-semibold text-[#F3ECE1]">{fac.name}</h3>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateWorld({ factions: world.factions.filter((x) => x.id !== fac.id) })
+                      }
+                      className="text-[#9E92A8] hover:text-[#FCA5A5] cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={fac.ideology}
+                    onChange={(e) =>
+                      updateWorld({
+                        factions: world.factions.map((x) =>
+                          x.id === fac.id ? { ...x, ideology: e.target.value } : x
+                        ),
+                      })
+                    }
+                    placeholder="Ideology..."
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={fac.leadership}
+                      onChange={(e) =>
+                        updateWorld({
+                          factions: world.factions.map((x) =>
+                            x.id === fac.id ? { ...x, leadership: e.target.value } : x
+                          ),
+                        })
+                      }
+                      placeholder="Leadership"
+                      className="rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-1.5 text-xs text-[#F3ECE1]"
+                    />
+                    <input
+                      type="text"
+                      value={fac.territory}
+                      onChange={(e) =>
+                        updateWorld({
+                          factions: world.factions.map((x) =>
+                            x.id === fac.id ? { ...x, territory: e.target.value } : x
+                          ),
+                        })
+                      }
+                      placeholder="Territory"
+                      className="rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-1.5 text-xs text-[#F3ECE1]"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: ARTIFACTS */}
+      {tab === 'artifacts' && (
+        <div className="space-y-6">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!artName.trim()) return;
+              const art: Artifact = {
+                id: `art_${Date.now()}`,
+                name: artName.trim(),
+                origin: artOrigin.trim(),
+                properties: '',
+                currentHolder: '',
+                lore: '',
+              };
+              updateWorld({ artifacts: [...world.artifacts, art] });
+              setArtName('');
+              setArtOrigin('');
+            }}
+            className="flex flex-wrap gap-3 rounded-xl border border-[#2C233E] bg-[#161120] p-4"
+          >
+            <input
+              type="text"
+              required
+              value={artName}
+              onChange={(e) => setArtName(e.target.value)}
+              placeholder="Object or artifact name..."
