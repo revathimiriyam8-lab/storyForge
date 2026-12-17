@@ -124,3 +124,129 @@ export const AuthView: React.FC<AuthViewProps> = ({
           {/* Explicit Non-Production Security Disclosure */}
           <div className="rounded-lg border border-[#6E3B4E] bg-[#261624] p-3.5 mb-6 flex items-start gap-3">
             <AlertTriangle className="w-4 h-4 text-[#E88A9E] shrink-0 mt-0.5" />
+            <p className="text-xs text-[#E4CED8] leading-relaxed">
+              <strong className="font-semibold text-[#F3ECE1]">Local Demo Authentication Notice:</strong>{' '}
+              Accounts and manuscripts are stored only in your browser’s LocalStorage and IndexedDB. This is not production-grade security—do not reuse real passwords.
+            </p>
+          </div>
+
+          {/* Mode Tabs */}
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#0E0B14] p-1 border border-[#2C233E] mb-6">
+            <button
+              type="button"
+              onClick={() => switchMode('login')}
+              className={`rounded-md py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                mode === 'login'
+                  ? 'bg-[#2C203D] text-[#F3ECE1]'
+                  : 'text-[#9E92A8] hover:text-[#F3ECE1]'
+              }`}
+            >
+              Log In
+            </button>
+            <button
+              type="button"
+              onClick={() => switchMode('register')}
+              className={`rounded-md py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                mode === 'register'
+                  ? 'bg-[#2C203D] text-[#F3ECE1]'
+                  : 'text-[#9E92A8] hover:text-[#F3ECE1]'
+              }`}
+            >
+              Create Account
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            {mode === 'register' && (
+              <>
+                <div>
+                  <label className="block text-xs font-medium text-[#D6C9DF] mb-1.5">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Clara Vance"
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3.5 py-2.5 text-sm text-[#F3ECE1] placeholder-[#7B6E87] focus:border-[#D65A76] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#D6C9DF] mb-1.5">
+                    Pen Name (for story exports)
+                  </label>
+                  <input
+                    type="text"
+                    value={penName}
+                    onChange={(e) => setPenName(e.target.value)}
+                    placeholder="C. E. Vance"
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3.5 py-2.5 text-sm text-[#F3ECE1] placeholder-[#7B6E87] focus:border-[#D65A76] focus:outline-none"
+                  />
+                </div>
+              </>
+            )}
+
+            <div>
+              <label className="block text-xs font-medium text-[#D6C9DF] mb-1.5">
+                Email Address
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="author@example.com"
+                className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3.5 py-2.5 text-sm text-[#F3ECE1] placeholder-[#7B6E87] focus:border-[#D65A76] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#D6C9DF] mb-1.5">
+                Demo Passphrase
+              </label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimum 4 characters"
+                className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3.5 py-2.5 text-sm text-[#F3ECE1] placeholder-[#7B6E87] focus:border-[#D65A76] focus:outline-none"
+              />
+            </div>
+
+            {error && (
+              <div className="rounded-lg border border-[#9E3D56] bg-[#301622] px-3.5 py-2.5 text-xs text-[#F5C2CE]">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#C94A67] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#D65A76] disabled:opacity-60 transition-colors cursor-pointer"
+            >
+              {mode === 'login' ? <Lock className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
+              {loading
+                ? 'Opening Studio...'
+                : mode === 'login'
+                ? 'Log In to Studio'
+                : 'Register & Open Studio'}
+            </button>
+          </form>
+
+          <div className="mt-6 pt-5 border-t border-[#2C233E]">
+            <button
+              type="button"
+              onClick={handleInstantDemo}
+              disabled={loading}
+              className="w-full rounded-lg border border-[#3B2E52] bg-[#1E172C] px-4 py-2.5 text-xs font-semibold text-[#F3ECE1] hover:border-[#D65A76] hover:bg-[#281F3A] transition-colors cursor-pointer"
+            >
+              Enter Preloaded Demo Account (Clara Vance)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
