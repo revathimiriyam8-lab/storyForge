@@ -842,3 +842,214 @@ const CanvasInner: React.FC<BranchingCanvasViewProps> = ({
                         <label className="block text-[11px] text-[#9E92A8] mb-1">Operator</label>
                         <select
                           value={activeNode.conditionRule?.operator || 'eq'}
+                          onChange={(e) =>
+                            updateActiveNode({
+                              conditionRule: {
+                                ...(activeNode.conditionRule || {
+                                  variable: '',
+                                  value: true,
+                                  trueTargetId: '',
+                                  falseTargetId: '',
+                                }),
+                                operator: e.target.value as ConditionOperator,
+                              },
+                            })
+                          }
+                          className="w-full rounded border border-[#352A4B] bg-[#161120] px-2 py-1.5 text-xs text-[#F3ECE1]"
+                        >
+                          <option value="eq">==</option>
+                          <option value="neq">!=</option>
+                          <option value="gt">&gt;</option>
+                          <option value="gte">&gt;=</option>
+                          <option value="lt">&lt;</option>
+                          <option value="lte">&lt;=</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-[#9E92A8] mb-1">Value</label>
+                        <input
+                          type="text"
+                          value={String(activeNode.conditionRule?.value ?? '')}
+                          onChange={(e) =>
+                            updateActiveNode({
+                              conditionRule: {
+                                ...(activeNode.conditionRule || {
+                                  variable: '',
+                                  operator: 'eq',
+                                  trueTargetId: '',
+                                  falseTargetId: '',
+                                }),
+                                value:
+                                  e.target.value === 'true'
+                                    ? true
+                                    : e.target.value === 'false'
+                                    ? false
+                                    : !isNaN(Number(e.target.value)) && e.target.value.trim() !== ''
+                                    ? Number(e.target.value)
+                                    : e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full rounded border border-[#352A4B] bg-[#161120] px-2 py-1.5 text-xs text-[#F3ECE1]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 pt-2 border-t border-[#241C34]">
+                      <div>
+                        <label className="block text-[11px] text-[#6EE7B7] mb-1">
+                          If True → Destination
+                        </label>
+                        <select
+                          value={activeNode.conditionRule?.trueTargetId || ''}
+                          onChange={(e) =>
+                            updateActiveNode({
+                              conditionRule: {
+                                ...(activeNode.conditionRule || {
+                                  variable: '',
+                                  operator: 'eq',
+                                  value: true,
+                                  falseTargetId: '',
+                                }),
+                                trueTargetId: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full rounded border border-[#352A4B] bg-[#161120] px-2.5 py-1.5 text-xs text-[#F3ECE1]"
+                        >
+                          <option value="">Select destination...</option>
+                          {story.nodes
+                            .filter((n) => n.id !== activeNode.id)
+                            .map((n) => (
+                              <option key={n.id} value={n.id}>
+                                {n.title}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-[#FCA5A5] mb-1">
+                          If False → Destination
+                        </label>
+                        <select
+                          value={activeNode.conditionRule?.falseTargetId || ''}
+                          onChange={(e) =>
+                            updateActiveNode({
+                              conditionRule: {
+                                ...(activeNode.conditionRule || {
+                                  variable: '',
+                                  operator: 'eq',
+                                  value: true,
+                                  trueTargetId: '',
+                                }),
+                                falseTargetId: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full rounded border border-[#352A4B] bg-[#161120] px-2.5 py-1.5 text-xs text-[#F3ECE1]"
+                        >
+                          <option value="">Select destination...</option>
+                          {story.nodes
+                            .filter((n) => n.id !== activeNode.id)
+                            .map((n) => (
+                              <option key={n.id} value={n.id}>
+                                {n.title}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeNode.type !== 'condition' && activeNode.type !== 'ending' && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#D6C9DF]">
+                        Outgoing Choices ({activeNode.choices.length})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newChoice: StoryChoice = {
+                            id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+                            label: 'New choice...',
+                            targetNodeId: '',
+                            effects: [],
+                          };
+                          updateActiveNode({ choices: [...activeNode.choices, newChoice] });
+                        }}
+                        className="inline-flex items-center gap-1 rounded bg-[#3B204A] px-2.5 py-1 text-xs font-medium text-[#F3ECE1] hover:bg-[#4F2B63] cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                        Add Choice
+                      </button>
+                    </div>
+
+                    {activeNode.choices.length === 0 ? (
+                      <p className="text-xs text-[#9E92A8]">
+                        Drag from the right handle onto another node or click Add Choice.
+                      </p>
+                    ) : (
+                      activeNode.choices.map((ch, idx) => (
+                        <div
+                          key={ch.id}
+                          className="rounded-lg border border-[#2C233E] bg-[#0E0B14] p-3 space-y-2.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-mono-tabular text-[#9E92A8]">
+                              Choice {idx + 1}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                updateActiveNode({
+                                  choices: activeNode.choices.filter((c) => c.id !== ch.id),
+                                });
+                              }}
+                              className="text-[#9E92A8] hover:text-[#FCA5A5] cursor-pointer"
+                              aria-label="Remove choice"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          <input
+                            type="text"
+                            value={ch.label}
+                            onChange={(e) => {
+                              const next = activeNode.choices.map((c) =>
+                                c.id === ch.id ? { ...c, label: e.target.value } : c
+                              );
+                              updateActiveNode({ choices: next });
+                            }}
+                            placeholder="Choice button text..."
+                            className="w-full rounded border border-[#352A4B] bg-[#161120] px-2.5 py-1.5 text-xs text-[#F3ECE1]"
+                          />
+
+                          <div>
+                            <label className="block text-[11px] text-[#9E92A8] mb-1">
+                              Destination Node
+                            </label>
+                            <select
+                              value={ch.targetNodeId}
+                              onChange={(e) => {
+                                const next = activeNode.choices.map((c) =>
+                                  c.id === ch.id ? { ...c, targetNodeId: e.target.value } : c
+                                );
+                                updateActiveNode({ choices: next });
+                              }}
+                              className="w-full rounded border border-[#352A4B] bg-[#161120] px-2.5 py-1.5 text-xs text-[#F3ECE1]"
+                            >
+                              <option value="">Unlinked (Select target...)</option>
+                              {story.nodes
+                                .filter((n) => n.id !== activeNode.id)
+                                .map((n) => (
+                                  <option key={n.id} value={n.id}>
+                                    {n.title} ({NODE_TYPE_LABELS[n.type]})
+                                  </option>
+                                ))}
+                            </select>
+                          </div>
+
+                          {/* Optional Choice Visibility Condition */}
