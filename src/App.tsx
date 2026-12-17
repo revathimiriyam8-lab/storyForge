@@ -119,3 +119,123 @@ export default function App() {
   );
   const [pendingTemplateId, setPendingTemplateId] = useState<string | undefined>(undefined);
 
+  const [stories, setStories] = useState<Story[]>([]);
+  const [worlds, setWorlds] = useState<WorldProject[]>([]);
+  const [folders, setFolders] = useState<StoryFolder[]>([]);
+  const [backups, setBackups] = useState<StudioBackup[]>([]);
+  const [loadingWorkspace, setLoadingWorkspace] = useState(false);
+  const [storageError, setStorageError] = useState<string | null>(null);
+
+  const [activeModule, setActiveModule] = useState<StudioModule>(() =>
+    initialHash.route === 'studio' ? initialHash.module : 'dashboard'
+  );
+  const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [activeWorldId, setActiveWorldId] = useState<string | null>(null);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+
+  const saveTimerRef = useRef<number | null>(null);
+
+  // Enforce initial URL hash alignment on mount
+  useEffect(() => {
+    if (route === 'auth') {
+      setHashQuietly(authMode === 'register' ? '#/register' : '#/login');
+    } else if (route === 'studio') {
+      setHashQuietly(`#/${activeModule}`);
+    }
+  }, []);
+
+  // Hashchange listener enforcing protected routes and auth redirects
+  useEffect(() => {
+    const syncFromHash = () => {
+      const parsed = parseHashLocation(window.location.hash);
+      const session = getActiveSessionStatus();
+      const authedUser = session.status === 'valid' ? session.user : null;
+
+      if (session.status === 'expired' && user) {
+        setUser(null);
+        setStories([]);
+        setWorlds([]);
+        setAuthMode('login');
+        setAuthNotice('Your local studio session expired. Please sign in again to continue.');
+        setRoute('auth');
+        setHashQuietly('#/login');
+        return;
+      }
+
+      if (parsed.route === 'studio') {
+        if (!authedUser) {
+          setPostAuthModule(parsed.module);
+          setAuthMode('login');
+          setAuthNotice('Please sign in to access the StoryForge studio.');
+          setRoute('auth');
+          setHashQuietly('#/login');
+          return;
+        }
+        setUser(authedUser);
+        setActiveModule(parsed.module);
+        setRoute('studio');
+      } else if (parsed.route === 'auth') {
+        if (authedUser) {
+          setUser(authedUser);
+          setActiveModule('dashboard');
+          setRoute('studio');
+          setHashQuietly('#/dashboard');
+          return;
+        }
+        setAuthMode(parsed.mode);
+        setRoute('auth');
+      } else {
+        setRoute('landing');
+      }
+    };
+
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, [user]);
+
+  // Periodic & window-focus session expiry monitor
+  useEffect(() => {
+    if (!user) return;
+    const verifySession = () => {
+      const status = getActiveSessionStatus();
+      if (status.status !== 'valid') {
+        setUser(null);
+        setStories([]);
+        setWorlds([]);
+        setActiveStoryId(null);
+        setAuthMode('login');
+        setAuthNotice(
+          status.status === 'expired'
+            ? 'Your local studio session expired. Please sign in again to continue.'
+            : 'Session ended. Please sign in again.'
+        );
+        setRoute('auth');
+        setHashQuietly('#/login');
+      }
+    };
+
+    const intervalId = window.setInterval(verifySession, 15000);
+    window.addEventListener('focus', verifySession);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', verifySession);
+    };
+  }, [user]);
+
+  const navigateModule = useCallback((mod: StudioModule) => {
+    setActiveModule(mod);
+    setHashQuietly(`#/${mod}`);
+  }, []);
+
+  const hydrateUserWorkspace = useCallback(
+    async (loggedInUser: UserProfile, templateIdToClone?: string) => {
+      setLoadingWorkspace(true);
+      setStorageError(null);
+      try {
+        let loadedStories = await getStoriesForUser(loggedInUser.id);
+        const loadedWorlds = await getWorldsForUser(loggedInUser.id);
+        const loadedFolders = getFoldersForUser(loggedInUser.id);
+        const loadedBackups = await getBackupsForUser(loggedInUser.id);
+
+        if (templateIdToClone) {
