@@ -249,3 +249,128 @@ export const StoryEditorView: React.FC<StoryEditorViewProps> = ({
     setRevisionNotice(`Restored "${rev.summary}".`);
   };
 
+  const sortedChapters = [...story.chapters].sort((a, b) => a.order - b.order);
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 h-full min-h-0">
+      <aside className="lg:col-span-3 max-h-72 lg:max-h-none border-b lg:border-b-0 lg:border-r border-[#2C233E] bg-[#130F1C] flex flex-col min-h-0">
+        <div className="p-4 border-b border-[#251D36] flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xs font-semibold text-[#E07A91]">Chapters & Scenes</h2>
+            <p className="text-xs text-[#9E92A8] font-mono-tabular mt-0.5">
+              {story.chapters.length} chapters · {story.nodes.length} scenes
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setAddingChapter((v) => !v);
+              setChapterError('');
+            }}
+            className="rounded-md border border-[#352A4B] bg-[#1B1426] p-1.5 text-[#D6C9DF] hover:border-[#D65A76] cursor-pointer"
+            title="Add chapter"
+          >
+            <FolderPlus className="w-4 h-4" />
+          </button>
+        </div>
+
+        {addingChapter && (
+          <form onSubmit={handleAddChapter} noValidate className="p-3 border-b border-[#251D36] space-y-2">
+            <input
+              type="text"
+              value={newChapterTitle}
+              onChange={(e) => {
+                setNewChapterTitle(e.target.value);
+                setChapterError('');
+              }}
+              placeholder="Chapter title..."
+              className="w-full rounded-md border border-[#352A4B] bg-[#0E0B14] px-2.5 py-1.5 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+            />
+            {chapterError && (
+              <p className="text-[11px] text-[#FCA5A5]">{chapterError}</p>
+            )}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setAddingChapter(false);
+                  setChapterError('');
+                }}
+                className="text-xs text-[#9E92A8] hover:text-[#F3ECE1] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="rounded bg-[#C94A67] px-2.5 py-1 text-xs font-semibold text-white cursor-pointer"
+              >
+                Add
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="flex-1 overflow-y-auto p-3 space-y-4">
+          {sortedChapters.map((ch) => {
+            const chapterNodes = story.nodes.filter((n) => n.chapterId === ch.id);
+            const isEditing = editingChapterId === ch.id;
+            const isConfirmingDelete = confirmDeleteChapterId === ch.id;
+            return (
+              <div key={ch.id} className="space-y-1.5">
+                {isEditing ? (
+                  <div className="flex items-center gap-1 px-1 py-1">
+                    <input
+                      type="text"
+                      value={editingChapterTitle}
+                      onChange={(e) => setEditingChapterTitle(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleRenameChapter(ch.id);
+                        } else if (e.key === 'Escape') {
+                          setEditingChapterId(null);
+                        }
+                      }}
+                      className="flex-1 min-w-0 rounded border border-[#D65A76] bg-[#0E0B14] px-2 py-1 text-xs text-[#F3ECE1] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRenameChapter(ch.id)}
+                      className="rounded p-1 text-[#6EE7B7] hover:bg-[#1B2B22] cursor-pointer"
+                      aria-label="Save chapter title"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingChapterId(null)}
+                      className="rounded p-1 text-[#9E92A8] hover:bg-[#241C34] cursor-pointer"
+                      aria-label="Cancel rename"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ) : isConfirmingDelete ? (
+                  <div className="rounded-lg border border-[#7F2E3E] bg-[#26121A] px-2.5 py-2 text-[11px] text-[#FECDD3] space-y-1.5">
+                    <div>Delete chapter? Scenes move to the first chapter.</div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteChapter(ch.id)}
+                        className="rounded bg-[#C94A67] px-2 py-0.5 text-[11px] font-semibold text-white cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteChapterId(null)}
+                        className="text-[11px] text-[#D6C9DF] hover:underline cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-1 px-2 py-1">
+                    <span className="text-xs font-semibold text-[#F3ECE1] truncate">
+                      {ch.title}
