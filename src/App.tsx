@@ -480,3 +480,123 @@ export default function App() {
         onOpenAuth={handleOpenAuth}
         onEnterDemo={handleEnterDemo}
       />
+    );
+  }
+
+  return (
+    <StudioShell
+      user={user}
+      onUserUpdated={setUser}
+      onLogout={handleLogout}
+      activeModule={activeModule}
+      onSelectModule={navigateModule}
+      stories={stories}
+      activeStory={activeStory}
+      onSelectStory={(id) => {
+        setActiveStoryId(id);
+        const found = stories.find((s) => s.id === id);
+        setSelectedNodeId(found?.nodes[0]?.id || null);
+      }}
+      lastSavedAt={lastSavedAt}
+      storageError={storageError}
+    >
+      {loadingWorkspace ? (
+        <div className="flex h-full items-center justify-center text-sm text-[#B8AEBF]">
+          Loading your local StoryForge studio...
+        </div>
+      ) : activeModule === 'dashboard' ? (
+        <DashboardView
+          ownerId={user.id}
+          stories={stories}
+          worlds={worlds}
+          folders={folders}
+          onOpenStory={(storyId, mod) => {
+            setActiveStoryId(storyId);
+            const found = stories.find((s) => s.id === storyId);
+            setSelectedNodeId(found?.nodes[0]?.id || null);
+            navigateModule(mod);
+          }}
+          onCreateStory={handleCreateStory}
+          onUpdateStory={handleUpdateStory}
+          onDuplicateStory={handleDuplicateStory}
+          onDeleteStory={handleDeleteStory}
+          onSaveFolders={handleSaveFolders}
+          onSelectWorld={(wId) => {
+            setActiveWorldId(wId);
+            navigateModule('world');
+          }}
+        />
+      ) : activeModule === 'editor' && activeStory ? (
+        <StoryEditorView
+          story={activeStory}
+          world={linkedWorld}
+          folders={folders}
+          selectedNodeId={selectedNodeId}
+          onSelectNodeId={setSelectedNodeId}
+          onUpdateStory={handleUpdateStory}
+        />
+      ) : activeModule === 'canvas' && activeStory ? (
+        <BranchingCanvasView
+          story={activeStory}
+          selectedNodeId={selectedNodeId}
+          onSelectNodeId={setSelectedNodeId}
+          onUpdateStory={handleUpdateStory}
+          onOpenInEditor={(nodeId) => {
+            setSelectedNodeId(nodeId);
+            navigateModule('editor');
+          }}
+        />
+      ) : activeModule === 'world' ? (
+        <WorldBuildingView
+          ownerId={user.id}
+          worlds={worlds}
+          activeWorldId={activeWorldId}
+          onSelectWorldId={setActiveWorldId}
+          onSaveWorld={handleSaveWorld}
+          onCreateWorld={handleCreateWorld}
+          activeStory={activeStory}
+          onLinkWorldToStory={(wId) => {
+            if (activeStory) {
+              handleUpdateStory({ ...activeStory, worldId: wId });
+            }
+          }}
+        />
+      ) : activeModule === 'player' && activeStory ? (
+        <StoryPlayerView
+          story={activeStory}
+          world={linkedWorld}
+          defaultTheme={user.preferredReaderTheme}
+          onUpdateStory={handleUpdateStory}
+          onExitToEditor={() => navigateModule('editor')}
+        />
+      ) : activeModule === 'export' ? (
+        <ExportManagerView
+          ownerId={user.id}
+          activeStory={activeStory}
+          stories={stories}
+          worlds={worlds}
+          folders={folders}
+          backups={backups}
+          onImportStory={handleImportStory}
+          onDuplicateStory={handleDuplicateStory}
+          onCreateBackup={handleCreateBackup}
+          onRestoreBackup={handleRestoreBackup}
+          onDeleteBackup={handleDeleteBackup}
+        />
+      ) : (
+        <div className="p-10 text-center space-y-4">
+          <p className="text-sm text-[#B8AEBF]">
+            Select or create a story from your Story Library to open this module.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigateModule('dashboard')}
+            className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white hover:bg-[#D65A76] cursor-pointer"
+          >
+            Go to Story Library
+          </button>
+        </div>
+      )}
+    </StudioShell>
+  );
+}
