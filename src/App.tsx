@@ -360,3 +360,123 @@ export default function App() {
       setActiveStoryId(created.id);
       setSelectedNodeId(created.nodes[0]?.id || null);
       navigateModule('editor');
+      setLastSavedAt(
+        new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      );
+    } catch {
+      setStorageError('Could not save the new story to IndexedDB.');
+    }
+  };
+
+  const handleDuplicateStory = async (source: Story) => {
+    const now = new Date().toISOString();
+    const copy: Story = {
+      ...JSON.parse(JSON.stringify(source)),
+      id: `story_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      title: `${source.title} (Copy)`,
+      completedEndingIds: [],
+      createdAt: now,
+      updatedAt: now,
+    };
+    await saveStory(copy);
+    setStories((prev) => [copy, ...prev]);
+    setActiveStoryId(copy.id);
+  };
+
+  const handleDeleteStory = async (storyId: string) => {
+    await deleteStory(storyId);
+    setStories((prev) => {
+      const next = prev.filter((s) => s.id !== storyId);
+      if (activeStoryId === storyId) {
+        setActiveStoryId(next[0]?.id || null);
+        setSelectedNodeId(next[0]?.nodes[0]?.id || null);
+      }
+      return next;
+    });
+  };
+
+  const handleSaveFolders = (nextFolders: StoryFolder[]) => {
+    if (!user) return;
+    setFolders(nextFolders);
+    saveFoldersForUser(user.id, nextFolders);
+  };
+
+  const handleSaveWorld = async (updatedWorld: WorldProject) => {
+    setWorlds((prev) => prev.map((w) => (w.id === updatedWorld.id ? updatedWorld : w)));
+    await saveWorld(updatedWorld);
+    setLastSavedAt(
+      new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    );
+  };
+
+  const handleCreateWorld = async (newWorld: WorldProject) => {
+    await saveWorld(newWorld);
+    setWorlds((prev) => [newWorld, ...prev]);
+    setActiveWorldId(newWorld.id);
+  };
+
+  const handleImportStory = async (importedStory: Story, importedWorld?: WorldProject) => {
+    if (importedWorld) {
+      await saveWorld(importedWorld);
+      setWorlds((prev) => [importedWorld, ...prev]);
+    }
+    await saveStory(importedStory);
+    setStories((prev) => [importedStory, ...prev]);
+    setActiveStoryId(importedStory.id);
+    setSelectedNodeId(importedStory.nodes[0]?.id || null);
+  };
+
+  const handleCreateBackup = async (label: string) => {
+    if (!user) return;
+    const backup: StudioBackup = {
+      id: `backup_${Date.now()}`,
+      ownerId: user.id,
+      label,
+      createdAt: new Date().toISOString(),
+      storyCount: stories.length,
+      worldCount: worlds.length,
+      stories: JSON.parse(JSON.stringify(stories)),
+      worlds: JSON.parse(JSON.stringify(worlds)),
+      folders: JSON.parse(JSON.stringify(folders)),
+    };
+    await saveBackup(backup);
+    setBackups((prev) => [backup, ...prev]);
+  };
+
+  const handleRestoreBackup = async (backup: StudioBackup) => {
+    if (!user) return;
+    await restoreFromBackup(user.id, backup);
+    await hydrateUserWorkspace(user);
+  };
+
+  const handleDeleteBackup = async (backupId: string) => {
+    await deleteBackup(backupId);
+    setBackups((prev) => prev.filter((b) => b.id !== backupId));
+  };
+
+  // Protected Route Guards
+  if (route === 'auth') {
+    if (user) {
+      return null;
+    }
+    return (
+      <AuthView
+        initialMode={authMode}
+        notice={authNotice}
+        onModeChange={(m) => setHashQuietly(m === 'register' ? '#/register' : '#/login')}
+        onBack={() => {
+          setAuthNotice(null);
+          setRoute('landing');
+          setHashQuietly('#/');
+        }}
+        onAuthenticated={handleAuthenticated}
+      />
+    );
+  }
+
+  if (!user || route === 'landing') {
+    return (
+      <LandingPage
+        onOpenAuth={handleOpenAuth}
+        onEnterDemo={handleEnterDemo}
+      />
