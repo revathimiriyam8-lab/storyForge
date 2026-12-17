@@ -750,3 +750,128 @@ export const StoryEditorView: React.FC<StoryEditorViewProps> = ({
                               onChange={() => {
                                 const nextIds = checked
                                   ? activeNode.characterIds.filter((id) => id !== ch.id)
+                                  : [...activeNode.characterIds, ch.id];
+                                updateActiveNode({ characterIds: nextIds });
+                              }}
+                              className="accent-[#D65A76]"
+                            />
+                            <span>{ch.name}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {story.nodes.length > 1 && (
+                <div className="pt-4 border-t border-[#261E37]">
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteNode(activeNode.id)}
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#6E2D40] bg-[#28141E] px-3 py-2 text-xs font-medium text-[#F5C2CE] hover:bg-[#3A1C2A] cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Delete Scene
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+
+          {inspectorTab === 'notes' && activeNode && (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-[#D6C9DF] mb-1">
+                  Scene Author Notes
+                </label>
+                <textarea
+                  rows={6}
+                  value={activeNode.notes}
+                  onChange={(e) => updateActiveNode({ notes: e.target.value })}
+                  placeholder="Track continuity clues, pacing reminders, or foreshadowing..."
+                  className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#D6C9DF] mb-1">
+                  Story Logline & Premise
+                </label>
+                <textarea
+                  rows={4}
+                  value={story.logline}
+                  onChange={(e) => onUpdateStory({ ...story, logline: e.target.value })}
+                  className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
+
+          {inspectorTab === 'revisions' && (
+            <div className="space-y-4">
+              <form onSubmit={handleSaveRevision} className="space-y-2">
+                <label className="block text-xs font-medium text-[#D6C9DF]">
+                  Save Revision Checkpoint
+                </label>
+                <input
+                  type="text"
+                  value={revisionSummary}
+                  onChange={(e) => setRevisionSummary(e.target.value)}
+                  placeholder="Note (e.g. Revised vault ending)"
+                  className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#C94A67] px-3 py-2 text-xs font-semibold text-white hover:bg-[#D65A76] cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  Create Revision Snapshot
+                </button>
+              </form>
+
+              {revisionNotice && (
+                <div className="rounded-lg border border-[#244B3A] bg-[#11241B] px-3 py-2 text-xs text-[#A7F3D0]">
+                  {revisionNotice}
+                </div>
+              )}
+
+              <div className="border-t border-[#261E37] pt-3 space-y-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#E07A91]">
+                  <History className="w-3.5 h-3.5" />
+                  Saved Revisions ({story.revisions.length})
+                </div>
+                {story.revisions.length === 0 ? (
+                  <p className="text-xs text-[#9E92A8]">
+                    No checkpoints saved yet. Create one before major branch rewrites.
+                  </p>
+                ) : (
+                  story.revisions.map((rev) => (
+                    <div
+                      key={rev.id}
+                      className="rounded-lg border border-[#2C233E] bg-[#0E0B14] p-3 space-y-2"
+                    >
+                      <div className="text-xs font-medium text-[#F3ECE1]">{rev.summary}</div>
+                      <div className="flex items-center justify-between text-[11px] text-[#9E92A8] font-mono-tabular">
+                        <span>{new Date(rev.timestamp).toLocaleString()}</span>
+                        <span>{rev.wordCount}w</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRestoreRevision(rev)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#E07A91] hover:underline cursor-pointer"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        Restore Snapshot
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+};
