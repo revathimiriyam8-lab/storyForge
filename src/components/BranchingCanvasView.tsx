@@ -209,3 +209,214 @@ const CanvasInner: React.FC<BranchingCanvasViewProps> = ({
       };
       setUndoStack((prev) => [...prev.slice(-24), snap]);
       setRedoStack([]);
+      onUpdateStory({
+        ...story,
+        nodes: nextNodes,
+        variables: nextVariables,
+      });
+    },
+    [story, onUpdateStory]
+  );
+
+  const handleUndo = useCallback(() => {
+    if (undoStack.length === 0) return;
+    const prev = undoStack[undoStack.length - 1];
+    const currentSnap: HistorySnapshot = {
+      nodes: JSON.parse(JSON.stringify(story.nodes)),
+      variables: JSON.parse(JSON.stringify(story.variables)),
+    };
+    setUndoStack((s) => s.slice(0, -1));
+    setRedoStack((r) => [...r, currentSnap]);
+    onUpdateStory({
+      ...story,
+      nodes: prev.nodes,
+      variables: prev.variables,
+    });
+  }, [undoStack, story, onUpdateStory]);
+
+  const handleRedo = useCallback(() => {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    const currentSnap: HistorySnapshot = {
+      nodes: JSON.parse(JSON.stringify(story.nodes)),
+      variables: JSON.parse(JSON.stringify(story.variables)),
+    };
+    setRedoStack((r) => r.slice(0, -1));
+    setUndoStack((s) => [...s, currentSnap]);
+    onUpdateStory({
+      ...story,
+      nodes: next.nodes,
+      variables: next.variables,
+    });
+  }, [redoStack, story, onUpdateStory]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          handleRedo();
+        } else {
+          handleUndo();
+        }
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        handleRedo();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleUndo, handleRedo]);
+
+  const validation = useMemo(() => validateStoryGraph(story), [story]);
+  const unreachableSet = useMemo(
+    () => new Set(validation.unreachableNodeIds),
+    [validation.unreachableNodeIds]
+  );
+  const deadEndSet = useMemo(
+    () => new Set(validation.deadEndNodeIds),
+    [validation.deadEndNodeIds]
+  );
+
+  const flowNodes: Node<FlowNodeData>[] = useMemo(() => {
+    return story.nodes.map((n) => ({
+      id: n.id,
+      type: 'storyNode',
+      position: n.position || { x: 100, y: 100 },
+      data: {
+        storyNode: n,
+        isUnreachable: unreachableSet.has(n.id),
+        isDeadEnd: deadEndSet.has(n.id),
+        isSelected: n.id === selectedNodeId,
+      },
+    }));
+  }, [story.nodes, unreachableSet, deadEndSet, selectedNodeId]);
+
+  const flowEdges: Edge[] = useMemo(() => {
+    const edges: Edge[] = [];
+    for (const node of story.nodes) {
+      if (node.type === 'condition' && node.conditionRule) {
+        if (node.conditionRule.trueTargetId) {
+          edges.push({
+            id: `e_${node.id}_true_${node.conditionRule.trueTargetId}`,
+            source: node.id,
+            sourceHandle: 'true',
+            target: node.conditionRule.trueTargetId,
+            label: 'True',
+            selectable: true,
+            focusable: true,
+            style: { stroke: '#4ADE80' },
+            labelStyle: { fill: '#D1FAE5', fontSize: 11 },
+            labelBgStyle: { fill: '#161120', fillOpacity: 0.9 },
+            markerEnd: { type: MarkerType.ArrowClosed, color: '#4ADE80' },
+            data: { branch: 'true' },
+          });
+        }
+        if (node.conditionRule.falseTargetId) {
+          edges.push({
+            id: `e_${node.id}_false_${node.conditionRule.falseTargetId}`,
+            source: node.id,
+            sourceHandle: 'false',
+            target: node.conditionRule.falseTargetId,
+            label: 'False',
+            selectable: true,
+            focusable: true,
+            style: { stroke: '#F87171' },
+            labelStyle: { fill: '#FEE2E2', fontSize: 11 },
+            labelBgStyle: { fill: '#161120', fillOpacity: 0.9 },
+            markerEnd: { type: MarkerType.ArrowClosed, color: '#F87171' },
+            data: { branch: 'false' },
+          });
+        }
+      } else if (node.type !== 'ending') {
+        node.choices.forEach((ch, idx) => {
+          if (!ch.targetNodeId) return;
+          edges.push({
+            id: `e_${node.id}_${ch.id}_${idx}`,
+            source: node.id,
+            target: ch.targetNodeId,
+            label: ch.label.length > 26 ? `${ch.label.slice(0, 26)}…` : ch.label,
+            selectable: true,
+            focusable: true,
+            style: { stroke: ch.condition ? '#E07A91' : '#9B72B0' },
+            labelStyle: { fill: '#F3ECE1', fontSize: 11 },
+            labelBgStyle: { fill: '#161120', fillOpacity: 0.92 },
+            markerEnd: { type: MarkerType.ArrowClosed, color: ch.condition ? '#E07A91' : '#9B72B0' },
+            data: { choiceId: ch.id },
+          });
+        });
+      }
+    }
+    return edges;
+  }, [story.nodes]);
+
+  const handleNodeDragStop: OnNodeDrag<Node<FlowNodeData>> = useCallback(
+    (_event, draggedNode) => {
+      const nextNodes = story.nodes.map((n) =>
+        n.id === draggedNode.id
+          ? { ...n, position: { x: Math.round(draggedNode.position.x), y: Math.round(draggedNode.position.y) } }
+          : n
+      );
+      commitMutation(nextNodes);
+    },
+    [story.nodes, commitMutation]
+  );
+
+  const handleConnect = useCallback(
+    (connection: Connection) => {
+      if (!connection.source || !connection.target || connection.source === connection.target) return;
+      const sourceNode = story.nodes.find((n) => n.id === connection.source);
+      if (!sourceNode || sourceNode.type === 'ending') return;
+
+      const nextNodes = story.nodes.map((n) => {
+        if (n.id !== sourceNode.id) return n;
+        if (n.type === 'condition') {
+          const rule = n.conditionRule || {
+            variable: story.variables[0]?.name || '',
+            operator: 'eq' as ConditionOperator,
+            value: true,
+            trueTargetId: '',
+            falseTargetId: '',
+          };
+          if (connection.sourceHandle === 'false') {
+            return { ...n, conditionRule: { ...rule, falseTargetId: connection.target! } };
+          }
+          return { ...n, conditionRule: { ...rule, trueTargetId: connection.target! } };
+        }
+        // Check if there is an unlinked choice first
+        const unlinkedIdx = n.choices.findIndex((c) => !c.targetNodeId);
+        if (unlinkedIdx >= 0) {
+          const updatedChoices = n.choices.map((c, idx) =>
+            idx === unlinkedIdx ? { ...c, targetNodeId: connection.target! } : c
+          );
+          return { ...n, choices: updatedChoices };
+        }
+        const targetTitle = story.nodes.find((t) => t.id === connection.target)?.title || 'Next Scene';
+        const newChoice: StoryChoice = {
+          id: `choice_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          label: `Continue to ${targetTitle}`,
+          targetNodeId: connection.target!,
+        };
+        return { ...n, choices: [...n.choices, newChoice] };
+      });
+
+      commitMutation(nextNodes);
+    },
+    [story.nodes, story.variables, commitMutation]
+  );
+
+  const handleEdgeClick = useCallback(
+    (_event: React.MouseEvent, edge: Edge) => {
+      onSelectNodeId(edge.source);
+      setRightTab('inspector');
+    },
+    [onSelectNodeId]
+  );
+
+  const handleEdgesDelete = useCallback(
+    (deletedEdges: Edge[]) => {
+      if (deletedEdges.length === 0) return;
