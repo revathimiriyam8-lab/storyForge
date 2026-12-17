@@ -1053,3 +1053,214 @@ const CanvasInner: React.FC<BranchingCanvasViewProps> = ({
                           </div>
 
                           {/* Optional Choice Visibility Condition */}
+                          {story.variables.length > 0 && (
+                            <div className="pt-2 border-t border-[#221A32] space-y-1.5">
+                              <div className="flex items-center justify-between text-[11px] text-[#B8AEBF]">
+                                <span>Display Condition</span>
+                                {ch.condition ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const next = activeNode.choices.map((c) =>
+                                        c.id === ch.id ? { ...c, condition: undefined } : c
+                                      );
+                                      updateActiveNode({ choices: next });
+                                    }}
+                                    className="text-[#FCA5A5] hover:underline cursor-pointer"
+                                  >
+                                    Clear Condition
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const v = story.variables[0];
+                                      const next = activeNode.choices.map((c) =>
+                                        c.id === ch.id
+                                          ? {
+                                              ...c,
+                                              condition: {
+                                                variable: v.name,
+                                                operator: 'eq' as ConditionOperator,
+                                                value: v.type === 'boolean' ? true : v.initialValue,
+                                              },
+                                            }
+                                          : c
+                                      );
+                                      updateActiveNode({ choices: next });
+                                    }}
+                                    className="text-[#E07A91] hover:underline cursor-pointer"
+                                  >
+                                    + Require Condition
+                                  </button>
+                                )}
+                              </div>
+                              {ch.condition && (
+                                <div className="grid grid-cols-3 gap-1">
+                                  <select
+                                    value={ch.condition.variable}
+                                    onChange={(e) => {
+                                      const next = activeNode.choices.map((c) =>
+                                        c.id === ch.id && c.condition
+                                          ? { ...c, condition: { ...c.condition, variable: e.target.value } }
+                                          : c
+                                      );
+                                      updateActiveNode({ choices: next });
+                                    }}
+                                    className="rounded border border-[#352A4B] bg-[#161120] px-1 py-1 text-[11px] text-[#F3ECE1]"
+                                  >
+                                    {story.variables.map((v) => (
+                                      <option key={v.id} value={v.name}>
+                                        {v.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <select
+                                    value={ch.condition.operator}
+                                    onChange={(e) => {
+                                      const next = activeNode.choices.map((c) =>
+                                        c.id === ch.id && c.condition
+                                          ? {
+                                              ...c,
+                                              condition: {
+                                                ...c.condition,
+                                                operator: e.target.value as ConditionOperator,
+                                              },
+                                            }
+                                          : c
+                                      );
+                                      updateActiveNode({ choices: next });
+                                    }}
+                                    className="rounded border border-[#352A4B] bg-[#161120] px-1 py-1 text-[11px] text-[#F3ECE1]"
+                                  >
+                                    <option value="eq">==</option>
+                                    <option value="neq">!=</option>
+                                    <option value="gt">&gt;</option>
+                                    <option value="gte">&gt;=</option>
+                                    <option value="lt">&lt;</option>
+                                    <option value="lte">&lt;=</option>
+                                  </select>
+                                  <input
+                                    type="text"
+                                    value={String(ch.condition.value)}
+                                    onChange={(e) => {
+                                      const val =
+                                        e.target.value === 'true'
+                                          ? true
+                                          : e.target.value === 'false'
+                                          ? false
+                                          : !isNaN(Number(e.target.value)) && e.target.value.trim() !== ''
+                                          ? Number(e.target.value)
+                                          : e.target.value;
+                                      const next = activeNode.choices.map((c) =>
+                                        c.id === ch.id && c.condition
+                                          ? { ...c, condition: { ...c.condition, value: val } }
+                                          : c
+                                      );
+                                      updateActiveNode({ choices: next });
+                                    }}
+                                    className="rounded border border-[#352A4B] bg-[#161120] px-1.5 py-1 text-[11px] text-[#F3ECE1]"
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Optional State Effect */}
+                          {story.variables.length > 0 && (
+                            <div className="pt-2 border-t border-[#221A32] space-y-1.5">
+                              <div className="flex items-center justify-between text-[11px] text-[#B8AEBF]">
+                                <span>State Effects ({ch.effects?.length || 0})</span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const eff: StateEffect = {
+                                      id: `eff_${Date.now()}`,
+                                      variable: story.variables[0].name,
+                                      operation: story.variables[0].type === 'number' ? 'increment' : 'set',
+                                      value: story.variables[0].type === 'number' ? 1 : true,
+                                    };
+                                    const next = activeNode.choices.map((c) =>
+                                      c.id === ch.id
+                                        ? { ...c, effects: [...(c.effects || []), eff] }
+                                        : c
+                                    );
+                                    updateActiveNode({ choices: next });
+                                  }}
+                                  className="text-[#E07A91] hover:underline cursor-pointer"
+                                >
+                                  + Effect
+                                </button>
+                              </div>
+                              {(ch.effects || []).map((eff) => (
+                                <div key={eff.id} className="grid grid-cols-4 gap-1 items-center">
+                                  <select
+                                    value={eff.variable}
+                                    onChange={(e) => {
+                                      const next = activeNode.choices.map((c) =>
+                                        c.id === ch.id
+                                          ? {
+                                              ...c,
+                                              effects: (c.effects || []).map((x) =>
+                                                x.id === eff.id ? { ...x, variable: e.target.value } : x
+                                              ),
+                                            }
+                                          : c
+                                      );
+                                      updateActiveNode({ choices: next });
+                                    }}
+                                    className="rounded border border-[#352A4B] bg-[#161120] px-1 py-1 text-[11px] text-[#F3ECE1]"
+                                  >
+                                    {story.variables.map((v) => (
+                                      <option key={v.id} value={v.name}>
+                                        {v.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <select
+                                    value={eff.operation}
+                                    onChange={(e) => {
+                                      const next = activeNode.choices.map((c) =>
+                                        c.id === ch.id
+                                          ? {
+                                              ...c,
+                                              effects: (c.effects || []).map((x) =>
+                                                x.id === eff.id
+                                                  ? { ...x, operation: e.target.value as StateEffect['operation'] }
+                                                  : x
+                                              ),
+                                            }
+                                          : c
+                                      );
+                                      updateActiveNode({ choices: next });
+                                    }}
+                                    className="rounded border border-[#352A4B] bg-[#161120] px-1 py-1 text-[11px] text-[#F3ECE1]"
+                                  >
+                                    <option value="set">set</option>
+                                    <option value="increment">+ add</option>
+                                    <option value="decrement">- sub</option>
+                                    <option value="toggle">toggle</option>
+                                  </select>
+                                  <input
+                                    type="text"
+                                    value={String(eff.value ?? '')}
+                                    onChange={(e) => {
+                                      const val =
+                                        e.target.value === 'true'
+                                          ? true
+                                          : e.target.value === 'false'
+                                          ? false
+                                          : !isNaN(Number(e.target.value)) && e.target.value.trim() !== ''
+                                          ? Number(e.target.value)
+                                          : e.target.value;
+                                      const next = activeNode.choices.map((c) =>
+                                        c.id === ch.id
+                                          ? {
+                                              ...c,
+                                              effects: (c.effects || []).map((x) =>
+                                                x.id === eff.id ? { ...x, value: val } : x
+                                              ),
+                                            }
+                                          : c
+                                      );
+                                      updateActiveNode({ choices: next });
