@@ -487,3 +487,125 @@ export const ExportManagerView: React.FC<ExportManagerViewProps> = ({
                               });
                             }}
                             className="rounded bg-[#C94A67] px-2.5 py-1 text-[11px] font-semibold text-white cursor-pointer"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmRestoreBackupId(null)}
+                            className="rounded border border-[#352A4B] px-2 py-1 text-[11px] text-[#B8AEBF] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : confirmDeleteBackupId === b.id ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onDeleteBackup(b.id);
+                              setConfirmDeleteBackupId(null);
+                              setStatusMessage({
+                                text: `Deleted snapshot "${b.label}".`,
+                                tone: 'success',
+                              });
+                            }}
+                            className="rounded bg-[#C94A67] px-2.5 py-1 text-[11px] font-semibold text-white cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteBackupId(null)}
+                            className="rounded border border-[#352A4B] px-2 py-1 text-[11px] text-[#B8AEBF] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setConfirmRestoreBackupId(b.id);
+                              setConfirmDeleteBackupId(null);
+                            }}
+                            className="inline-flex items-center gap-1 rounded bg-[#241C34] px-2.5 py-1 text-[11px] font-medium text-[#E07A91] hover:bg-[#35294B] cursor-pointer"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            Restore
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setConfirmDeleteBackupId(b.id);
+                              setConfirmRestoreBackupId(null);
+                            }}
+                            className="p-1 text-[#9E92A8] hover:text-[#FCA5A5] cursor-pointer"
+                            aria-label="Delete backup"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* Printable Story Manuscript Document */}
+      {activeStory && showPrintPreview && (
+        <section className="print-only-document rounded-xl border border-[#DFD4C4] bg-[#F5EFE6] text-[#1B1424] p-10 space-y-8">
+          <header className="border-b border-[#D1C4B2] pb-6">
+            <div className="text-xs uppercase tracking-widest text-[#7E2D45] mb-2">
+              {activeStory.genre}
+            </div>
+            <h1 className="font-display text-4xl font-semibold mb-2">{activeStory.title}</h1>
+            <p className="text-sm text-[#493E56]">{activeStory.logline}</p>
+          </header>
+
+          {activeStory.chapters.map((ch) => {
+            const nodes = activeStory.nodes.filter((n) => n.chapterId === ch.id);
+            return (
+              <div key={ch.id} className="space-y-6">
+                <h2 className="font-display text-2xl font-semibold border-b border-[#DFD4C4] pb-2">
+                  {ch.title}
+                </h2>
+                {nodes.map((node) => (
+                  <article key={node.id} className="space-y-3">
+                    <h3 className="font-display text-lg font-semibold text-[#3B204A]">
+                      {node.title}
+                    </h3>
+                    <div
+                      className="story-prose text-sm leading-relaxed"
+                      dangerouslySetInnerHTML={{ __html: node.content }}
+                    />
+                    {node.choices.length > 0 && (
+                      <div className="rounded-lg border border-[#D1C4B2] bg-[#EBE1D2]/60 p-3 text-xs text-[#4F435C]">
+                        <strong>Branching Paths:</strong>
+                        <ul className="list-disc pl-5 mt-1">
+                          {node.choices.map((c) => {
+                            const target = activeStory.nodes.find((x) => x.id === c.targetNodeId);
+                            return (
+                              <li key={c.id}>
+                                {c.label} → <em>{target?.title || 'Unlinked'}</em>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            );
+          })}
+        </section>
+      )}
+    </div>
+  );
+};
