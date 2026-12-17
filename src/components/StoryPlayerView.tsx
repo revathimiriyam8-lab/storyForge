@@ -324,3 +324,111 @@ export const StoryPlayerView: React.FC<StoryPlayerViewProps> = ({
                   </p>
                   <button
                     type="button"
+                    onClick={handleRestart}
+                    className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    Return to Start
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-sm opacity-75">No Start node found in this story.</div>
+          )}
+        </article>
+
+        {/* Live State, Path History & Endings Discovered Tracker */}
+        {showTracker && currentStep && (
+          <aside className="lg:col-span-4 space-y-5">
+            <div
+              className={`rounded-xl border p-5 space-y-4 ${
+                isCream
+                  ? 'border-[#DFD4C4] bg-[#ECE3D5]'
+                  : 'border-[#2C233E] bg-[#161120]'
+              }`}
+            >
+              <h2 className="text-xs font-semibold opacity-80">Story State Variables</h2>
+              {story.variables.length === 0 ? (
+                <p className="text-xs opacity-65">No state variables defined.</p>
+              ) : (
+                <div className="space-y-2 text-xs">
+                  {story.variables.map((v) => (
+                    <div key={v.id} className="flex items-center justify-between">
+                      <span className="font-mono-tabular opacity-80">{v.name}</span>
+                      <span className="font-mono-tabular font-semibold">
+                        {String(currentStep.stateSnapshot[v.name])}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div
+              className={`rounded-xl border p-5 space-y-3 ${
+                isCream
+                  ? 'border-[#DFD4C4] bg-[#ECE3D5]'
+                  : 'border-[#2C233E] bg-[#161120]'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-semibold opacity-80">Completed Endings</h2>
+                <span className="font-mono-tabular text-xs">
+                  {story.completedEndingIds.length}/{endingNodes.length}
+                </span>
+              </div>
+              <div className="space-y-2">
+                {endingNodes.map((end) => {
+                  const unlocked = story.completedEndingIds.includes(end.id);
+                  return (
+                    <div
+                      key={end.id}
+                      className={`text-xs flex items-center justify-between gap-2 ${
+                        unlocked ? 'font-medium' : 'opacity-50'
+                      }`}
+                    >
+                      <span className="truncate">{end.title}</span>
+                      <span className="shrink-0">{unlocked ? 'Unlocked' : 'Locked'}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div
+              className={`rounded-xl border p-5 space-y-3 ${
+                isCream
+                  ? 'border-[#DFD4C4] bg-[#ECE3D5]'
+                  : 'border-[#2C233E] bg-[#161120]'
+              }`}
+            >
+              <h2 className="text-xs font-semibold opacity-80">
+                Path Taken ({history.length} steps)
+              </h2>
+              <ol className="space-y-2 text-xs">
+                {history.map((step, i) => {
+                  const n = story.nodes.find((x) => x.id === step.nodeId);
+                  return (
+                    <li key={`${step.nodeId}-${i}`} className="space-y-0.5">
+                      <div className="font-medium">
+                        {i + 1}. {n?.title || 'Scene'}
+                      </div>
+                      {step.choiceTakenLabel && (
+                        <div className="opacity-70 pl-3">↳ {step.choiceTakenLabel}</div>
+                      )}
+                      {step.conditionLog.map((cl, ci) => (
+                        <div key={ci} className="opacity-70 pl-3 font-mono-tabular text-[11px]">
+                          [{cl.nodeTitle}: {cl.outcome ? 'True' : 'False'}]
+                        </div>
+                      ))}
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </aside>
+        )}
+      </div>
+    </div>
+  );
+};
