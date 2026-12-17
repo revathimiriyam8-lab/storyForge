@@ -154,3 +154,158 @@ export const WorldBuildingView: React.FC<WorldBuildingViewProps> = ({
       archetype: 'Observer',
       appearance: '',
       motivation: '',
+      developmentNotes: '',
+      relationships: [],
+    };
+    updateWorld({ characters: [...world.characters, newChar] });
+    setSelectedCharId(newChar.id);
+  };
+
+  const updateActiveChar = (patch: Partial<CharacterProfile>) => {
+    if (!activeChar) return;
+    updateWorld({
+      characters: world.characters.map((c) => (c.id === activeChar.id ? { ...c, ...patch } : c)),
+    });
+  };
+
+  const handleAddRelationship = (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError('');
+    if (!activeChar || !relTargetId || !relType.trim()) {
+      setFormError('Select a target character and specify the relationship type.');
+      return;
+    }
+    const rel: CharacterRelationship = {
+      id: `rel_${Date.now()}`,
+      targetCharacterId: relTargetId,
+      type: relType.trim(),
+      description: relDesc.trim(),
+    };
+    updateActiveChar({ relationships: [...activeChar.relationships, rel] });
+    setRelTargetId('');
+    setRelType('');
+    setRelDesc('');
+  };
+
+  return (
+    <div className="mx-auto max-w-[1280px] px-6 py-8 space-y-7">
+      {/* Top World Selector & Summary */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#2C233E]">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <select
+              aria-label="Select world project"
+              value={world.id}
+              onChange={(e) => onSelectWorldId(e.target.value)}
+              className="rounded-lg border border-[#352A4B] bg-[#161120] px-3 py-2 font-display text-lg font-semibold text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+            >
+              {worlds.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => setCreatingWorld((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#352A4B] bg-[#161120] px-3 py-2 text-xs font-medium text-[#F3ECE1] hover:border-[#D65A76] cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              New World
+            </button>
+          </div>
+          <p className="text-xs text-[#A89BB5]">
+            {world.genre} · Era: {world.era}
+          </p>
+        </div>
+
+        {activeStory && (
+          <div className="flex items-center gap-3">
+            {activeStory.worldId === world.id ? (
+              <span className="text-xs text-[#6EE7B7]">
+                Linked to active story "{activeStory.title}"
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onLinkWorldToStory(world.id)}
+                className="rounded-lg bg-[#3B204A] border border-[#6E3B6E] px-3.5 py-2 text-xs font-medium text-[#F3ECE1] hover:bg-[#4D2960] cursor-pointer"
+              >
+                Link to "{activeStory.title}"
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {creatingWorld && (
+        <form
+          onSubmit={handleCreateWorld}
+          noValidate
+          className="rounded-xl border border-[#352A4B] bg-[#161120] p-4 flex flex-wrap items-center gap-3"
+        >
+          <input
+            type="text"
+            required
+            value={newWorldName}
+            onChange={(e) => {
+              setNewWorldName(e.target.value);
+              setFormError('');
+            }}
+            placeholder="World title..."
+            className="flex-1 min-w-[200px] rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+          />
+          <input
+            type="text"
+            value={newWorldGenre}
+            onChange={(e) => setNewWorldGenre(e.target.value)}
+            placeholder="Genre..."
+            className="w-44 rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+          />
+          <button
+            type="submit"
+            className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+          >
+            Create Project
+          </button>
+        </form>
+      )}
+
+      {formError && (
+        <div className="rounded-lg border border-[#9E3D56] bg-[#301622] px-4 py-2.5 text-xs text-[#F5C2CE]">
+          {formError}
+        </div>
+      )}
+
+      {/* World Summary Editable Row */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-xl border border-[#2C233E] bg-[#161120] p-5">
+        <div>
+          <label className="block text-xs text-[#9E92A8] mb-1">World Genre</label>
+          <input
+            type="text"
+            value={world.genre}
+            onChange={(e) => updateWorld({ genre: e.target.value })}
+            className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-1.5 text-xs text-[#F3ECE1]"
+          />
+        </div>
+        <div>
+          <label className="block text-xs text-[#9E92A8] mb-1">Historical Era</label>
+          <input
+            type="text"
+            value={world.era}
+            onChange={(e) => updateWorld({ era: e.target.value })}
+            className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-1.5 text-xs text-[#F3ECE1]"
+          />
+        </div>
+        <div>
+          <label className="block text-xs text-[#9E92A8] mb-1">Setting Premise</label>
+          <input
+            type="text"
+            value={world.summary}
+            onChange={(e) => updateWorld({ summary: e.target.value })}
+            className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-1.5 text-xs text-[#F3ECE1]"
+          />
+        </div>
+      </div>
+
+      {/* Category Tabs */}
