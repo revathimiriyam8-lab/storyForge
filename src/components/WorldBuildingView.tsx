@@ -619,3 +619,158 @@ export const WorldBuildingView: React.FC<WorldBuildingViewProps> = ({
               onChange={(e) => setLocName(e.target.value)}
               placeholder="Location name..."
               className="flex-1 min-w-[180px] rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+            />
+            <input
+              type="text"
+              value={locRegion}
+              onChange={(e) => setLocRegion(e.target.value)}
+              placeholder="Region / District..."
+              className="w-52 rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+            />
+            <button
+              type="submit"
+              className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+            >
+              Add Location
+            </button>
+          </form>
+
+          {world.locations.length === 0 ? (
+            <div className="rounded-xl border border-[#2C233E] bg-[#161120] p-8 text-center text-xs text-[#9E92A8]">
+              No locations documented in {world.name} yet. Add a landmark or district above.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {world.locations.map((loc) => (
+                <div key={loc.id} className="rounded-xl border border-[#2C233E] bg-[#161120] p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-display text-lg font-semibold text-[#F3ECE1]">{loc.name}</h3>
+                      <p className="text-xs text-[#E07A91]">{loc.region}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateWorld({ locations: world.locations.filter((x) => x.id !== loc.id) })
+                      }
+                      className="text-[#9E92A8] hover:text-[#FCA5A5] cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={loc.atmosphere}
+                    onChange={(e) =>
+                      updateWorld({
+                        locations: world.locations.map((x) =>
+                          x.id === loc.id ? { ...x, atmosphere: e.target.value } : x
+                        ),
+                      })
+                    }
+                    placeholder="Sensory atmosphere..."
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-1.5 text-xs text-[#F3ECE1]"
+                  />
+                  <textarea
+                    rows={3}
+                    value={loc.description}
+                    onChange={(e) =>
+                      updateWorld({
+                        locations: world.locations.map((x) =>
+                          x.id === loc.id ? { ...x, description: e.target.value } : x
+                        ),
+                      })
+                    }
+                    placeholder="Architectural and historical description..."
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: TIMELINE */}
+      {tab === 'timeline' && (
+        <div className="space-y-6">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!tlTitle.trim()) return;
+              const ev: TimelineEvent = {
+                id: `tl_${Date.now()}`,
+                dateLabel: tlDate.trim() || 'Undated Era',
+                title: tlTitle.trim(),
+                description: '',
+                significance: '',
+              };
+              updateWorld({ timeline: [...world.timeline, ev] });
+              setTlDate('');
+              setTlTitle('');
+            }}
+            className="flex flex-wrap gap-3 rounded-xl border border-[#2C233E] bg-[#161120] p-4"
+          >
+            <input
+              type="text"
+              value={tlDate}
+              onChange={(e) => setTlDate(e.target.value)}
+              placeholder="Date / Era (e.g. Year 412)"
+              className="w-48 rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+            />
+            <input
+              type="text"
+              required
+              value={tlTitle}
+              onChange={(e) => setTlTitle(e.target.value)}
+              placeholder="Historical event title..."
+              className="flex-1 min-w-[200px] rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+            />
+            <button
+              type="submit"
+              className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+            >
+              Add Event
+            </button>
+          </form>
+
+          {world.timeline.length === 0 ? (
+            <div className="rounded-xl border border-[#2C233E] bg-[#161120] p-8 text-center text-xs text-[#9E92A8]">
+              No timeline events recorded yet. Add an era milestone above to track history.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {world.timeline.map((ev) => (
+                <div key={ev.id} className="rounded-xl border border-[#2C233E] bg-[#161120] p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-mono-tabular text-[#E07A91]">{ev.dateLabel}</div>
+                      <h3 className="font-display text-lg font-semibold text-[#F3ECE1]">{ev.title}</h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateWorld({ timeline: world.timeline.filter((x) => x.id !== ev.id) })
+                      }
+                      className="text-[#9E92A8] hover:text-[#FCA5A5] cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={ev.description}
+                    onChange={(e) =>
+                      updateWorld({
+                        timeline: world.timeline.map((x) =>
+                          x.id === ev.id ? { ...x, description: e.target.value } : x
+                        ),
+                      })
+                    }
+                    placeholder="What transpired during this event..."
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+                  />
+                  <input
+                    type="text"
+                    value={ev.significance}
+                    onChange={(e) =>
