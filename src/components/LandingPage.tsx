@@ -609,3 +609,125 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, onEnterDem
           <div className="mb-10">
             <p className="text-sm font-medium text-[#E07A91] mb-2">Questions & Architecture</p>
             <h2 className="font-display text-3xl font-semibold text-[#F3ECE1] tracking-tight">
+              Frequently Asked Questions
+            </h2>
+          </div>
+
+          <div className="divide-y divide-[#2C233E] border-y border-[#2C233E]">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} className="py-5">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="w-full flex items-center justify-between gap-4 text-left cursor-pointer"
+                  >
+                    <span className="text-base font-medium text-[#F3ECE1]">{item.q}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#B8AEBF] shrink-0 transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <p className="mt-3 text-sm text-[#B8AEBF] leading-relaxed pr-8">
+                      {item.a}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Quiet Footer */}
+      <footer className="border-t border-[#2C233E] bg-[#0E0B14] py-12">
+        <div className="mx-auto max-w-[1200px] px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <div className="font-display text-lg font-semibold text-[#F3ECE1]">StoryForge</div>
+            <p className="text-xs text-[#9E92A8] mt-1">
+              Interactive Story Creation Studio · Browser-local IndexedDB & LocalStorage Demo
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6 text-xs text-[#B8AEBF]">
+            <a href="#demo" className="hover:text-[#F3ECE1]">Demo</a>
+            <a href="#features" className="hover:text-[#F3ECE1]">Capabilities</a>
+            <a href="#templates" className="hover:text-[#F3ECE1]">Templates</a>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('login')}
+              className="hover:text-[#F3ECE1] cursor-pointer"
+            >
+              Log In
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('register')}
+              className="text-[#E07A91] hover:text-[#F3ECE1] font-medium cursor-pointer"
+            >
+              Get Started
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      {/* Excerpt Modal */}
+      {previewTemplate && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={previewTemplate.title}
+        >
+          <div className="w-full max-w-xl rounded-xl border border-[#3B2E52] bg-[#161120] p-7">
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <p className="text-xs text-[#E07A91] mb-1">{previewTemplate.genre}</p>
+                <h3 className="font-display text-2xl font-semibold text-[#F3ECE1]">
+                  {previewTemplate.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewTemplateId(null)}
+                className="rounded-lg p-1.5 text-[#B8AEBF] hover:bg-[#241C34] hover:text-[#F3ECE1] cursor-pointer"
+                aria-label="Close excerpt"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div
+              className="story-prose text-sm text-[#DDD4E4] max-h-[45vh] overflow-y-auto pr-2 mb-6"
+              dangerouslySetInnerHTML={{
+                __html: previewTemplate.buildStory('preview').nodes[0]?.content || '',
+              }}
+            />
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#2C233E]">
+              <button
+                type="button"
+                onClick={() => setPreviewTemplateId(null)}
+                className="rounded-lg border border-[#3B2E52] px-4 py-2 text-xs font-medium text-[#F3ECE1] hover:bg-[#241C34] cursor-pointer"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const id = previewTemplate.id;
+                  setPreviewTemplateId(null);
+                  onEnterDemo(id);
+                }}
+                className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white hover:bg-[#D65A76] cursor-pointer"
+              >
+                Clone into Studio
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
