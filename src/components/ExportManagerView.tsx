@@ -243,3 +243,125 @@ export const ExportManagerView: React.FC<ExportManagerViewProps> = ({
             className={`rounded-lg border px-4 py-3 text-xs ${
               statusMessage.tone === 'error'
                 ? 'border-[#9E3D56] bg-[#301622] text-[#F5C2CE]'
+                : 'border-[#5B3A6E] bg-[#221730] text-[#F3ECE1]'
+            }`}
+          >
+            {statusMessage.text}
+          </div>
+        )}
+
+        {pendingArchiveRestore && (
+          <div className="rounded-xl border border-[#8E5B32] bg-[#241A10] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-sm font-semibold text-[#FDE68A]">
+                Restore Studio Archive: {pendingArchiveRestore.label}
+              </div>
+              <p className="text-xs text-[#E5D3B3] font-mono-tabular">
+                Contains {pendingArchiveRestore.storyCount} stories, {pendingArchiveRestore.worldCount} worlds, and{' '}
+                {pendingArchiveRestore.folders.length} folders. Restoring replaces your current workspace.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  onRestoreBackup(pendingArchiveRestore);
+                  setStatusMessage({
+                    text: `Restored studio from "${pendingArchiveRestore.label}".`,
+                    tone: 'success',
+                  });
+                  setPendingArchiveRestore(null);
+                }}
+                className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white hover:bg-[#D65A76] cursor-pointer"
+              >
+                Confirm Restore
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingArchiveRestore(null)}
+                className="rounded-lg border border-[#5B4532] px-3 py-2 text-xs text-[#F3ECE1] hover:bg-[#332417] cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Active Story Export & Print */}
+          <section className="lg:col-span-6 rounded-xl border border-[#2C233E] bg-[#161120] p-6 space-y-5">
+            <div>
+              <h2 className="font-display text-xl font-semibold text-[#F3ECE1]">
+                Active Story Exports
+              </h2>
+              <p className="text-xs text-[#9E92A8] mt-1">
+                {activeStory
+                  ? `${activeStory.title} · ${stats?.totalWords || 0} words · ${activeStory.chapters.length} chapters`
+                  : 'Select a story from the sidebar to export.'}
+              </p>
+            </div>
+
+            {activeStory ? (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <button
+                    type="button"
+                    onClick={handleExportStoryJson}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#C94A67] px-3 py-2.5 text-xs font-semibold text-white hover:bg-[#D65A76] cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Export JSON
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPrintPreview(true);
+                      setTimeout(() => window.print(), 150);
+                    }}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#3B2E52] bg-[#1E172C] px-3 py-2.5 text-xs font-medium text-[#F3ECE1] hover:border-[#D65A76] cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    Print Story
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onDuplicateStory(activeStory);
+                      setStatusMessage({
+                        text: `Duplicated "${activeStory.title}".`,
+                        tone: 'success',
+                      });
+                    }}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#3B2E52] bg-[#1E172C] px-3 py-2.5 text-xs font-medium text-[#F3ECE1] hover:border-[#D65A76] cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    Duplicate
+                  </button>
+                </div>
+
+                {/* Chapter Export List */}
+                <div className="pt-4 border-t border-[#261E37] space-y-2.5">
+                  <h3 className="text-xs font-semibold text-[#E07A91]">Chapter-by-Chapter Export</h3>
+                  {activeStory.chapters.length === 0 ? (
+                    <p className="text-xs text-[#9E92A8]">No chapters defined in this story.</p>
+                  ) : (
+                    activeStory.chapters.map((ch) => (
+                      <div
+                        key={ch.id}
+                        className="rounded-lg border border-[#2A213C] bg-[#0E0B14] px-3.5 py-2.5 flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <FileText className="w-3.5 h-3.5 text-[#9E92A8] shrink-0" />
+                          <span className="text-xs font-medium text-[#F3ECE1] truncate">
+                            {ch.title}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleExportChapter(ch, 'md')}
+                            className="rounded border border-[#352A4B] px-2 py-1 text-[11px] text-[#D6C9DF] hover:border-[#D65A76] cursor-pointer"
+                          >
+                            .MD
+                          </button>
+                          <button
