@@ -487,3 +487,125 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, onEnterDem
       <section id="worldbuilding" className="border-t border-[#2C233E] bg-[#130F1C] py-20">
         <div className="mx-auto max-w-[1200px] px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5">
+            <div className="rounded-xl overflow-hidden border border-[#2C233E] bg-[#161120] aspect-[3/4] max-w-sm mx-auto lg:mx-0">
+              <img
+                src={COVER_IMAGES.archivistPortrait}
+                alt="Seraphina Mire character portrait in tailored plum coat holding a brass cipher key"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <p className="text-sm font-medium text-[#E07A91] mb-2">World-Building Studio</p>
+            <h2 className="font-display text-3xl font-semibold text-[#F3ECE1] tracking-tight mb-4">
+              Keep every character, faction, and timeline aligned with your scenes
+            </h2>
+            <p className="text-base text-[#C4BACD] leading-relaxed mb-8">
+              Build dedicated story bibles linked directly to your narrative nodes. Reference characters inside prose, map relationships, document historical eras, and track important artifacts across branching chapters.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-t border-[#2C233E] pt-6">
+              <div>
+                <h3 className="text-sm font-semibold text-[#F3ECE1] mb-1">Character Profiles & Dynamics</h3>
+                <p className="text-xs text-[#A89BB5] leading-relaxed">
+                  Archetypes, motivations, character development arcs, and typed relationships between cast members.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-[#F3ECE1] mb-1">Locations & World Timelines</h3>
+                <p className="text-xs text-[#A89BB5] leading-relaxed">
+                  Sensory setting notes, regional landmarks, and chronological era milestones.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-[#F3ECE1] mb-1">Factions & Organizations</h3>
+                <p className="text-xs text-[#A89BB5] leading-relaxed">
+                  Ideologies, leadership hierarchies, territories, and shifting alliances.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-[#F3ECE1] mb-1">Artifacts & Story Glossary</h3>
+                <p className="text-xs text-[#A89BB5] leading-relaxed">
+                  Lore-rich objects, current holders, and categorized terminology reference.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Example Story Templates */}
+      <section id="templates" className="mx-auto max-w-[1200px] px-6 py-20">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <p className="text-sm font-medium text-[#E07A91] mb-2">Starter Templates</p>
+            <h2 className="font-display text-3xl font-semibold text-[#F3ECE1] tracking-tight">
+              Begin from a crafted branching foundation
+            </h2>
+          </div>
+          <p className="text-sm text-[#A89BB5] max-w-md">
+            Every template ships with complete chapters, variable logic, multiple endings, and linked world entries.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {STORY_TEMPLATES.map((tpl) => {
+            const sample = tpl.buildStory('preview');
+            const endingCount = sample.nodes.filter((n) => n.type === 'ending').length;
+            return (
+              <article
+                key={tpl.id}
+                className="rounded-xl border border-[#2C233E] bg-[#161120] overflow-hidden flex flex-col justify-between"
+              >
+                <div>
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#1E172C]">
+                    <img
+                      src={tpl.coverImage}
+                      alt={tpl.title}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-6">
+                    <div className="text-xs text-[#B8AEBF] mb-2">
+                      {tpl.genre} · {sample.nodes.length} Nodes · {endingCount} Endings
+                    </div>
+                    <h3 className="font-display text-xl font-semibold text-[#F3ECE1] mb-2">
+                      {tpl.title}
+                    </h3>
+                    <p className="text-sm text-[#B8AEBF] leading-relaxed">
+                      {tpl.logline}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="px-6 pb-6 flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewTemplateId(tpl.id)}
+                    className="flex-1 rounded-lg border border-[#3B2E52] bg-[#1E172C] px-3 py-2 text-xs font-medium text-[#F3ECE1] hover:border-[#D65A76] transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    Read Excerpt
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onEnterDemo(tpl.id)}
+                    className="flex-1 rounded-lg bg-[#C94A67] px-3 py-2 text-xs font-semibold text-white hover:bg-[#D65A76] transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    Use Template
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="border-t border-[#2C233E] bg-[#130F1C] py-20">
+        <div className="mx-auto max-w-[840px] px-6">
+          <div className="mb-10">
+            <p className="text-sm font-medium text-[#E07A91] mb-2">Questions & Architecture</p>
+            <h2 className="font-display text-3xl font-semibold text-[#F3ECE1] tracking-tight">
