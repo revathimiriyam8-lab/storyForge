@@ -243,3 +243,125 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, onEnterDem
                   Open Instant Demo
                 </button>
               </div>
+            </div>
+
+            <div className="mt-10 pt-6 border-t border-[#2C233E] grid grid-cols-3 gap-6 text-sm">
+              <div>
+                <div className="font-mono-tabular text-lg font-semibold text-[#F3ECE1]">5 Node Types</div>
+                <div className="text-xs text-[#9E92A8] mt-1">Start, Scene, Choice, Condition, Ending</div>
+              </div>
+              <div>
+                <div className="font-mono-tabular text-lg font-semibold text-[#F3ECE1]">100% Local</div>
+                <div className="text-xs text-[#9E92A8] mt-1">IndexedDB & LocalStorage persistence</div>
+              </div>
+              <div>
+                <div className="font-mono-tabular text-lg font-semibold text-[#F3ECE1]">Zero API Keys</div>
+                <div className="text-xs text-[#9E92A8] mt-1">Runs offline with full JSON export</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <div className="relative h-full min-h-[340px] lg:min-h-[460px] rounded-xl overflow-hidden border border-[#2C233E] bg-[#161120]">
+              <img
+                src={COVER_IMAGES.hero}
+                alt="Writer crafting a branching story manuscript under warm desk light"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0E0B14]/85 via-[#0E0B14]/20 to-transparent" />
+              <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4">
+                <div>
+                  <p className="text-xs text-[#D6C9DF]">Featured Workspace</p>
+                  <p className="font-display text-lg font-semibold text-[#F3ECE1]">
+                    Manuscript Editor · Visual Node Canvas · Reader Preview
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Interactive Branching-Story Demonstration */}
+      <section id="demo" className="border-t border-[#2C233E] bg-[#130F1C] py-20">
+        <div className="mx-auto max-w-[1200px] px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+              <p className="text-sm font-medium text-[#E07A91] mb-2">Live Branching Sampler</p>
+              <h2 className="font-display text-3xl font-semibold text-[#F3ECE1] tracking-tight">
+                Test a conditional narrative path right here
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={resetDemo}
+              className="inline-flex items-center gap-2 self-start rounded-lg border border-[#3B2E52] bg-[#1A1426] px-4 py-2 text-xs font-medium text-[#F3ECE1] hover:border-[#D65A76] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset Sampler
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            {/* Visual Graph Map */}
+            <div className="lg:col-span-6 rounded-xl border border-[#2C233E] bg-[#0E0B14] p-6 flex flex-col justify-between">
+              <div className="flex items-center justify-between text-xs text-[#A89BB5] pb-4 border-b border-[#251D36]">
+                <span>Branch Topology · The Observatory of Velvet Ash</span>
+                <span className="font-mono-tabular">
+                  Trust: {demoTrust} · Cipher Key: {demoHasKey ? 'Held' : 'None'}
+                </span>
+              </div>
+
+              <div className="my-6">
+                <svg viewBox="0 0 540 270" className="w-full h-auto" role="img" aria-label="Interactive story branching tree">
+                  {/* Connector lines */}
+                  <path d="M105 135 C 145 135, 155 65, 195 65" fill="none" stroke={demoHistory.includes('gallery') ? '#D65A76' : '#3A2E52'} strokeWidth="2.5" />
+                  <path d="M105 135 C 145 135, 155 205, 195 205" fill="none" stroke={demoHistory.includes('scriptorium') ? '#D65A76' : '#3A2E52'} strokeWidth="2.5" />
+                  <path d="M315 65 C 355 65, 365 40, 405 40" fill="none" stroke={demoHistory.includes('ending_meridian') ? '#D65A76' : '#3A2E52'} strokeWidth="2.5" />
+                  <path d="M315 65 C 355 65, 365 135, 405 135" fill="none" stroke={demoHistory.includes('gallery') && demoHistory.includes('ending_parapet') ? '#D65A76' : '#3A2E52'} strokeWidth="2" />
+                  <path d="M315 205 C 355 205, 365 135, 405 135" fill="none" stroke={demoHistory.includes('scriptorium') && demoHistory.includes('ending_parapet') ? '#D65A76' : '#3A2E52'} strokeWidth="2" />
+                  <path d="M315 205 C 355 205, 365 230, 405 230" fill="none" stroke={demoHistory.includes('ending_locked') ? '#D65A76' : '#3A2E52'} strokeWidth="2.5" />
+
+                  {[
+                    { id: 'start', x: 15, y: 110, w: 90, h: 50, title: 'Start', sub: 'Steps' },
+                    { id: 'gallery', x: 195, y: 40, w: 120, h: 50, title: 'Whisper Gallery', sub: '+Key' },
+                    { id: 'scriptorium', x: 195, y: 180, w: 120, h: 50, title: 'Scriptorium', sub: 'Stealth' },
+                    { id: 'ending_meridian', x: 405, y: 15, w: 120, h: 48, title: 'Ending I', sub: 'Unsealed' },
+                    { id: 'ending_parapet', x: 405, y: 111, w: 120, h: 48, title: 'Ending III', sub: 'Parapet' },
+                    { id: 'ending_locked', x: 405, y: 206, w: 120, h: 48, title: 'Ending II', sub: 'Locked' },
+                  ].map((n) => {
+                    const isActive = demoNodeId === n.id;
+                    const wasVisited = demoHistory.includes(n.id);
+                    return (
+                      <g key={n.id}>
+                        <rect
+                          x={n.x}
+                          y={n.y}
+                          width={n.w}
+                          height={n.h}
+                          rx={8}
+                          fill={isActive ? '#3B204A' : wasVisited ? '#221833' : '#161120'}
+                          stroke={isActive ? '#D65A76' : wasVisited ? '#8A4E6E' : '#352A4B'}
+                          strokeWidth={isActive ? 2 : 1}
+                        />
+                        <text x={n.x + 12} y={n.y + 22} fill="#F3ECE1" fontSize="11" fontWeight="600">
+                          {n.title}
+                        </text>
+                        <text x={n.x + 12} y={n.y + 38} fill="#B8AEBF" fontSize="10">
+                          {n.sub}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+
+              <div className="text-xs text-[#9E92A8]">
+                Active Path: {demoHistory.map((id) => DEMO_NODES[id].label).join(' → ')}
+              </div>
+            </div>
+
+            {/* Interactive Scene Reader */}
+            <div className="lg:col-span-6 rounded-xl border border-[#2C233E] bg-[#161120] p-7 flex flex-col justify-between">
+              <div>
