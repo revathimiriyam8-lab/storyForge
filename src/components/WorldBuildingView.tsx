@@ -309,3 +309,158 @@ export const WorldBuildingView: React.FC<WorldBuildingViewProps> = ({
       </div>
 
       {/* Category Tabs */}
+      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#161120] p-1 border border-[#2C233E] w-fit">
+        {(
+          [
+            { id: 'characters', label: `Characters (${world.characters.length})`, icon: Users },
+            { id: 'locations', label: `Locations (${world.locations.length})`, icon: MapPin },
+            { id: 'timeline', label: `Timeline (${world.timeline.length})`, icon: Clock },
+            { id: 'factions', label: `Factions (${world.factions.length})`, icon: Shield },
+            { id: 'artifacts', label: `Artifacts (${world.artifacts.length})`, icon: Gem },
+            { id: 'glossary', label: `Glossary (${world.glossary.length})`, icon: BookMarked },
+          ] as const
+        ).map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium whitespace-nowrap cursor-pointer ${
+                tab === item.id
+                  ? 'bg-[#3B204A] text-[#F3ECE1]'
+                  : 'text-[#A89BB5] hover:text-[#F3ECE1]'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* TAB: CHARACTERS & RELATIONSHIPS */}
+      {tab === 'characters' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-4 rounded-xl border border-[#2C233E] bg-[#161120] p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#E07A91]">Cast Roster</span>
+              <button
+                type="button"
+                onClick={handleAddCharacter}
+                className="inline-flex items-center gap-1 rounded bg-[#C94A67] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#D65A76] cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Character
+              </button>
+            </div>
+            <div className="space-y-1.5">
+              {world.characters.length === 0 ? (
+                <p className="text-xs text-[#9E92A8] py-4">No characters created yet.</p>
+              ) : (
+                world.characters.map((ch) => (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => setSelectedCharId(ch.id)}
+                    className={`w-full rounded-lg p-3 text-left transition-colors cursor-pointer ${
+                      activeChar?.id === ch.id
+                        ? 'bg-[#3B204A] border border-[#6E3B6E]'
+                        : 'bg-[#110D19] border border-[#251D36] hover:border-[#4B3A66]'
+                    }`}
+                  >
+                    <div className="text-sm font-semibold text-[#F3ECE1]">{ch.name}</div>
+                    <div className="text-xs text-[#A89BB5] mt-0.5">
+                      {ch.role} · {ch.archetype}
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-8 rounded-xl border border-[#2C233E] bg-[#161120] p-6">
+            {activeChar ? (
+              <div className="space-y-6">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    {activeChar.portraitUrl ? (
+                      <img
+                        src={activeChar.portraitUrl}
+                        alt={activeChar.name}
+                        referrerPolicy="no-referrer"
+                        className="w-16 h-20 rounded-lg object-cover border border-[#352A4B]"
+                      />
+                    ) : (
+                      <div className="w-16 h-20 rounded-lg border border-[#352A4B] bg-[#241B35] flex items-center justify-center font-display text-lg font-semibold text-[#E07A91]">
+                        {activeChar.name
+                          .split(/\s+/)
+                          .slice(0, 2)
+                          .map((p) => p[0] || '')
+                          .join('')
+                          .toUpperCase()}
+                      </div>
+                    )}
+                    <div>
+                      <h2 className="font-display text-2xl font-semibold text-[#F3ECE1]">
+                        {activeChar.name}
+                      </h2>
+                      <p className="text-xs text-[#E07A91]">{activeChar.role}</p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <select
+                          aria-label="Character portrait"
+                          value={activeChar.portraitUrl || ''}
+                          onChange={(e) =>
+                            updateActiveChar({ portraitUrl: e.target.value || undefined })
+                          }
+                          className="rounded border border-[#352A4B] bg-[#0E0B14] px-2 py-1 text-[11px] text-[#D6C9DF]"
+                        >
+                          <option value="">Monogram Initials</option>
+                          <option value={COVER_IMAGES.archivistPortrait}>Archivist Portrait</option>
+                          <option value={COVER_IMAGES.hero}>Study Desk Portrait</option>
+                          <option value={COVER_IMAGES.obsidianCrown}>Observatory Scene</option>
+                          <option value={COVER_IMAGES.glassHarbor}>Lantern Harbor Scene</option>
+                          <option value={COVER_IMAGES.velvetOrbit}>Orbital Deck Scene</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = world.characters.filter((c) => c.id !== activeChar.id);
+                      updateWorld({ characters: next });
+                      setSelectedCharId(next[0]?.id || null);
+                    }}
+                    className="rounded-lg border border-[#6E2D40] p-2 text-[#F5C2CE] hover:bg-[#3A1C2A] cursor-pointer"
+                    title="Delete character"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs text-[#B8AEBF] mb-1">Name</label>
+                    <input
+                      type="text"
+                      value={activeChar.name}
+                      onChange={(e) => updateActiveChar({ name: e.target.value })}
+                      className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-[#B8AEBF] mb-1">Role</label>
+                    <input
+                      type="text"
+                      value={activeChar.role}
+                      onChange={(e) => updateActiveChar({ role: e.target.value })}
+                      className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-[#B8AEBF] mb-1">Archetype</label>
+                    <input
+                      type="text"
+                      value={activeChar.archetype}
+                      onChange={(e) => updateActiveChar({ archetype: e.target.value })}
