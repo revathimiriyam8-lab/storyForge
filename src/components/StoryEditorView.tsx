@@ -625,3 +625,128 @@ export const StoryEditorView: React.FC<StoryEditorViewProps> = ({
               type="button"
               onClick={() => setInspectorTab(t.id)}
               className={`rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                inspectorTab === t.id
+                  ? 'bg-[#3B204A] text-[#F3ECE1]'
+                  : 'text-[#A89BB5] hover:text-[#F3ECE1]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-5">
+          {inspectorTab === 'details' && activeNode && (
+            <>
+              <div>
+                <label className="block text-xs font-medium text-[#D6C9DF] mb-1">
+                  Story Status
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['draft', 'completed'] as const).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => onUpdateStory({ ...story, status: st })}
+                      className={`rounded-lg border py-1.5 text-xs font-medium capitalize cursor-pointer ${
+                        story.status === st
+                          ? 'border-[#D65A76] bg-[#3B204A] text-[#F3ECE1]'
+                          : 'border-[#352A4B] bg-[#0E0B14] text-[#9E92A8]'
+                      }`}
+                    >
+                      {st}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#D6C9DF] mb-1">
+                  Folder
+                </label>
+                <select
+                  value={story.folderId || ''}
+                  onChange={(e) =>
+                    onUpdateStory({ ...story, folderId: e.target.value || undefined })
+                  }
+                  className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                >
+                  <option value="">Unfiled</option>
+                  {folders.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#D6C9DF] mb-1">
+                  Scene Chapter
+                </label>
+                <select
+                  value={activeNode.chapterId}
+                  onChange={(e) => updateActiveNode({ chapterId: e.target.value })}
+                  className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                >
+                  {sortedChapters.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#D6C9DF] mb-1">
+                  Scene Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={activeNode.sceneDescription}
+                  onChange={(e) => updateActiveNode({ sceneDescription: e.target.value })}
+                  placeholder="Summary of dramatic stakes and setting..."
+                  className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                />
+              </div>
+
+              {world && (
+                <>
+                  <div>
+                    <label className="block text-xs font-medium text-[#D6C9DF] mb-1">
+                      Scene Location
+                    </label>
+                    <select
+                      value={activeNode.locationId || ''}
+                      onChange={(e) =>
+                        updateActiveNode({ locationId: e.target.value || undefined })
+                      }
+                      className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                    >
+                      <option value="">Unspecified</option>
+                      {world.locations.map((loc) => (
+                        <option key={loc.id} value={loc.id}>
+                          {loc.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#D6C9DF] mb-1.5">
+                      Characters in Scene
+                    </label>
+                    <div className="space-y-1.5">
+                      {world.characters.map((ch) => {
+                        const checked = activeNode.characterIds.includes(ch.id);
+                        return (
+                          <label
+                            key={ch.id}
+                            className="flex items-center gap-2 text-xs text-[#C4BACD] cursor-pointer"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => {
+                                const nextIds = checked
+                                  ? activeNode.characterIds.filter((id) => id !== ch.id)
