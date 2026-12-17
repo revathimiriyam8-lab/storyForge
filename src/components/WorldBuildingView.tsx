@@ -464,3 +464,158 @@ export const WorldBuildingView: React.FC<WorldBuildingViewProps> = ({
                       type="text"
                       value={activeChar.archetype}
                       onChange={(e) => updateActiveChar({ archetype: e.target.value })}
+                      className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs text-[#B8AEBF] mb-1">Appearance & Mannerisms</label>
+                    <textarea
+                      rows={3}
+                      value={activeChar.appearance}
+                      onChange={(e) => updateActiveChar({ appearance: e.target.value })}
+                      className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-[#B8AEBF] mb-1">Core Motivation</label>
+                    <textarea
+                      rows={3}
+                      value={activeChar.motivation}
+                      onChange={(e) => updateActiveChar({ motivation: e.target.value })}
+                      className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs text-[#B8AEBF] mb-1">
+                    Character Development Notes & Branching Arc
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={activeChar.developmentNotes}
+                    onChange={(e) => updateActiveChar({ developmentNotes: e.target.value })}
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
+                  />
+                </div>
+
+                {/* Character Relationships */}
+                <div className="pt-5 border-t border-[#2C233E] space-y-4">
+                  <h3 className="text-sm font-semibold text-[#E07A91]">
+                    Character Relationships
+                  </h3>
+                  {activeChar.relationships.length === 0 ? (
+                    <p className="text-xs text-[#9E92A8]">No relationships mapped yet.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {activeChar.relationships.map((rel) => {
+                        const target = world.characters.find((c) => c.id === rel.targetCharacterId);
+                        return (
+                          <div
+                            key={rel.id}
+                            className="rounded-lg border border-[#2C233E] bg-[#0E0B14] p-3 flex items-start justify-between gap-4"
+                          >
+                            <div>
+                              <div className="text-xs font-semibold text-[#F3ECE1]">
+                                {target?.name || 'Unknown Character'} ·{' '}
+                                <span className="text-[#E07A91]">{rel.type}</span>
+                              </div>
+                              <p className="text-xs text-[#A89BB5] mt-1">{rel.description}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateActiveChar({
+                                  relationships: activeChar.relationships.filter((r) => r.id !== rel.id),
+                                })
+                              }
+                              className="text-[#9E92A8] hover:text-[#FCA5A5] cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {world.characters.length > 1 && (
+                    <form onSubmit={handleAddRelationship} className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2">
+                      <select
+                        value={relTargetId}
+                        onChange={(e) => setRelTargetId(e.target.value)}
+                        className="rounded-lg border border-[#352A4B] bg-[#0E0B14] px-2.5 py-2 text-xs text-[#F3ECE1]"
+                      >
+                        <option value="">Related character...</option>
+                        {world.characters
+                          .filter((c) => c.id !== activeChar.id)
+                          .map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                      </select>
+                      <input
+                        type="text"
+                        value={relType}
+                        onChange={(e) => setRelType(e.target.value)}
+                        placeholder="Relation (e.g. Rival)"
+                        className="rounded-lg border border-[#352A4B] bg-[#0E0B14] px-2.5 py-2 text-xs text-[#F3ECE1]"
+                      />
+                      <input
+                        type="text"
+                        value={relDesc}
+                        onChange={(e) => setRelDesc(e.target.value)}
+                        placeholder="Dynamic summary..."
+                        className="rounded-lg border border-[#352A4B] bg-[#0E0B14] px-2.5 py-2 text-xs text-[#F3ECE1]"
+                      />
+                      <button
+                        type="submit"
+                        className="rounded-lg bg-[#3B204A] px-3 py-2 text-xs font-semibold text-[#F3ECE1] hover:bg-[#522D66] cursor-pointer"
+                      >
+                        Add Link
+                      </button>
+                    </form>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="text-xs text-[#9E92A8]">
+                Select or add a character on the left to build their profile.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB: LOCATIONS */}
+      {tab === 'locations' && (
+        <div className="space-y-6">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!locName.trim()) return;
+              const loc: WorldLocation = {
+                id: `loc_${Date.now()}`,
+                name: locName.trim(),
+                region: locRegion.trim() || 'Central Territory',
+                atmosphere: '',
+                description: '',
+                notableFeatures: '',
+              };
+              updateWorld({ locations: [...world.locations, loc] });
+              setLocName('');
+              setLocRegion('');
+            }}
+            className="flex flex-wrap gap-3 rounded-xl border border-[#2C233E] bg-[#161120] p-4"
+          >
+            <input
+              type="text"
+              required
+              value={locName}
+              onChange={(e) => setLocName(e.target.value)}
+              placeholder="Location name..."
+              className="flex-1 min-w-[180px] rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-xs text-[#F3ECE1]"
