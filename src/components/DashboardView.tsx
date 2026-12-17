@@ -676,3 +676,115 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {STORY_TEMPLATES.map((tpl) => (
                   <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => handleUseTemplate(tpl.id)}
+                    className="rounded-lg border border-[#352A4B] bg-[#110D19] p-3 text-left hover:border-[#D65A76] transition-colors cursor-pointer"
+                  >
+                    <div className="text-xs text-[#E07A91] mb-1">{tpl.genre}</div>
+                    <div className="text-sm font-semibold text-[#F3ECE1] mb-1">{tpl.title}</div>
+                    <div className="text-xs text-[#9E92A8] line-clamp-2">{tpl.subtitle}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <form onSubmit={handleCreateBlankStory} noValidate className="space-y-4 pt-5 border-t border-[#2C233E]">
+              <h3 className="text-xs font-semibold text-[#E07A91]">Or Start a Blank Manuscript</h3>
+              {createStoryError && (
+                <div className="rounded-lg border border-[#9E3D56] bg-[#301622] px-3 py-2 text-xs text-[#F5C2CE]">
+                  {createStoryError}
+                </div>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-[#D6C9DF] mb-1">Story Title</label>
+                  <input
+                    type="text"
+                    required
+                    value={newTitle}
+                    onChange={(e) => {
+                      setNewTitle(e.target.value);
+                      setCreateStoryError('');
+                    }}
+                    placeholder="The Clockwork Solstice"
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-sm text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#D6C9DF] mb-1">Genre</label>
+                  <input
+                    type="text"
+                    value={newGenre}
+                    onChange={(e) => setNewGenre(e.target.value)}
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-sm text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#D6C9DF] mb-1">Logline</label>
+                <textarea
+                  rows={2}
+                  value={newLogline}
+                  onChange={(e) => setNewLogline(e.target.value)}
+                  placeholder="One-sentence premise of your branching chronicle..."
+                  className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-sm text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-[#D6C9DF] mb-1">Folder</label>
+                  <select
+                    value={newFolderId}
+                    onChange={(e) => setNewFolderId(e.target.value)}
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-sm text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                  >
+                    <option value="">Unfiled</option>
+                    {folders.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#D6C9DF] mb-1">Linked World</label>
+                  <select
+                    value={newWorldId}
+                    onChange={(e) => setNewWorldId(e.target.value)}
+                    className="w-full rounded-lg border border-[#352A4B] bg-[#0E0B14] px-3 py-2 text-sm text-[#F3ECE1] focus:border-[#D65A76] focus:outline-none"
+                  >
+                    <option value="">None</option>
+                    {worlds.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setNewModalOpen(false)}
+                  className="rounded-lg border border-[#3B2E52] px-4 py-2 text-xs font-medium text-[#F3ECE1] hover:bg-[#241C34] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[#C94A67] px-4 py-2 text-xs font-semibold text-white hover:bg-[#D65A76] cursor-pointer"
+                >
+                  Create Blank Story
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
